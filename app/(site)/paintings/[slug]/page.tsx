@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublicPaintingBySlug, getPublicPaintings } from "@/lib/supabase/publicQueries";
 import ImageViewer from "@/components/painting-detail/ImageViewer";
-import PriceTag from "@/components/painting-detail/PriceTag";
+import WallLabel from "@/components/WallLabel";
 import InquiryForm from "@/components/painting-detail/InquiryForm";
 import PageContainer from "@/components/layout/PageContainer";
 import { getPaintingImageUrl } from "@/lib/utils/imageUrl";
@@ -71,35 +71,20 @@ const jsonLd = {
 };
 
   return (
-    <PageContainer className="py-6 md:py-10">
+    <PageContainer className="py-6 md:py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_420px] gap-8 lg:gap-12">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16 xl:grid-cols-[minmax(0,1fr)_420px]">
         <ImageViewer images={painting.images} title={painting.title} />
 
         <div className="lg:pt-2">
-          <h1 className="font-serif text-3xl md:text-4xl leading-tight text-ink">
-            {painting.title}
-          </h1>
-          <p className="mt-2 text-sm text-ink-muted">
-            {[
-              painting.medium,
-              `${painting.widthCm} x ${painting.heightCm} cm`,
-              painting.yearCreated,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-
-          <div className="mt-6 mb-8">
-            <PriceTag priceUsd={painting.priceUsd} status={painting.status} />
-          </div>
+          <WallLabel painting={painting} size="large" as="h1" />
 
           {painting.description && (
-            <p className="mb-10 text-ink leading-relaxed">{painting.description}</p>
+            <p className="reading mt-8 whitespace-pre-line text-ink">{painting.description}</p>
           )}
 
           {painting.status === "available" && (
-            <section aria-labelledby="inquire" className="mb-10">
+            <section aria-labelledby="inquire" className="mt-10">
               <h2 id="inquire" className="mb-4 text-lead font-medium text-ink">
                 Inquire about this work
               </h2>
@@ -107,12 +92,12 @@ const jsonLd = {
             </section>
           )}
           {painting.status === "reserved" && (
-            <p className="mb-10 text-sm text-ink-muted">
+            <p className="mt-10 max-w-[60ch] text-ink">
               This work is reserved. Contact us if you would like to be informed should it become available again.
             </p>
           )}
 
-          <div>
+          <div className="mt-10">
             <ShareButtons url={`${SITE_URL}/paintings/${painting.slug}`} title={painting.title} />
           </div>
         </div>
