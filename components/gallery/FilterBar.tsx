@@ -17,7 +17,7 @@ function Toggle({ href, active, children }: { href: string; active: boolean; chi
     <Link
       href={href}
       aria-current={active ? "true" : undefined}
-      className={`inline-flex min-h-11 items-center ${
+      className={`inline-flex min-h-11 min-w-11 items-center ${
         active ? "text-ink underline decoration-1 underline-offset-4" : "text-ink-muted hover:text-ink"
       }`}
     >
