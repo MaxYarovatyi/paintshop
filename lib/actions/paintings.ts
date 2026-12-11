@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 
-const PAINTING_STATUSES = ["available", "reserved", "sold"];
+const PAINTING_STATUSES = ["draft", "available", "reserved", "sold"];
 
 function parsePaintingFields(formData: FormData) {
   const str = (key: string) => ((formData.get(key) as string) || "").trim();
