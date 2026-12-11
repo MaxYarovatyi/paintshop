@@ -93,7 +93,7 @@ export default function ContactFields({
                 onClick={() => setOpen((o) => !o)}
                 aria-haspopup="listbox"
                 aria-expanded={open}
-                className="flex items-center gap-1.5 py-2 pr-3 text-base sm:text-sm whitespace-nowrap"
+                className="flex min-h-11 items-center gap-1.5 py-2 pr-3 text-base whitespace-nowrap"
               >
                 {country ? (
                   <>
@@ -115,7 +115,8 @@ export default function ContactFields({
           placeholder={contactPlaceholder(channel)}
           inputMode={isPhoneOnly ? "tel" : channel === "email" ? "email" : "text"}
           required
-          className="flex-1 min-w-0 bg-transparent py-2 text-base sm:text-sm"
+          aria-label={contactPlaceholder(channel)}
+          className="flex-1 min-w-0 min-h-11 bg-transparent py-2 text-base placeholder:text-ink-muted"
         />
       </div>
 
@@ -136,7 +137,7 @@ export default function ContactFields({
                 onClick={() => setOpen((o) => !o)}
                 aria-haspopup="listbox"
                 aria-expanded={open}
-                className="w-full flex items-center gap-2 border-b border-canvas-border py-2 text-base sm:text-sm text-left"
+                className="w-full min-h-11 flex items-center gap-2 border-b border-canvas-border py-2 text-base text-left"
               >
                 {country ? (
                   <>
@@ -155,7 +156,7 @@ export default function ContactFields({
         )}
       </AnimatePresence>
 
-      {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
+      {error && <p className="text-caption text-red-700 mt-1">{error}</p>}
 
       {/* One shared list, anchored under whichever trigger is currently visible */}
       {open && (
@@ -178,7 +179,7 @@ export default function ContactFields({
                     onCountryChange(c.code);
                     setOpen(false);
                   }}
-                  className={`w-full flex items-center gap-3 px-3 py-2 text-sm text-left hover:bg-canvas-muted ${
+                  className={`w-full min-h-11 flex items-center gap-3 px-3 py-2 text-left hover:bg-canvas-muted ${
                     c.code === countryCode ? "bg-canvas-muted" : ""
                   }`}
                 >
