@@ -12,14 +12,14 @@ export const metadata = {
   description: "Get in touch about a painting, a commission or a project.",
 };
 
-const linkClass = "underline underline-offset-4 hover:text-ink";
+const linkClass = "inline-flex min-h-11 items-center underline underline-offset-4";
 
 export default function ContactPage() {
   return (
-    <PageContainer className="py-12 md:py-16">
-      <div className="max-w-xl">
-        <h1 className="font-serif text-3xl mb-6 text-ink">Contact</h1>
-        {CONTACT_INTRO && <p className="text-ink-muted leading-relaxed mb-8">{CONTACT_INTRO}</p>}
+    <PageContainer className="py-10 md:py-16">
+      <div className="max-w-[68ch]">
+        <h1 className="mb-6 text-heading font-medium text-ink">Contact</h1>
+        {CONTACT_INTRO && <p className="reading mb-10 text-lead text-ink">{CONTACT_INTRO}</p>}
 
         <h2
           id="designers"
@@ -27,8 +27,8 @@ export default function ContactPage() {
         >
           Commissions, murals and other projects
         </h2>
-        {CONTACT_DESIGNERS && <p className="text-ink-muted leading-relaxed mb-4">{CONTACT_DESIGNERS}</p>}
-        <ul className="space-y-2 text-ink-muted">
+        {CONTACT_DESIGNERS && <p className="reading mb-4 text-ink">{CONTACT_DESIGNERS}</p>}
+        <ul className="text-ink">
           <li>
             Email:{" "}
             <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>
