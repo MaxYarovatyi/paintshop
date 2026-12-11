@@ -10,7 +10,8 @@ export default async function NewPaintingPage() {
     <div className="max-w-2xl">
       <PageHeader title="New painting" back={{ href: "/admin", label: "Paintings" }} />
       <p className="-mt-4 mb-6 text-sm text-ink-muted">
-        Fill in the details and create the painting. You can add photos on the next screen.
+        Fill in the details and create the painting. You can add photos on the next screen. New
+        paintings start as Draft, hidden from visitors, until you set them to Available.
       </p>
       <PaintingForm
         action={createPainting}

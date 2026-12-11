@@ -25,9 +25,13 @@ export default async function EditPaintingPage({
     <div>
       <PageHeader title={painting.title} back={{ href: "/admin", label: "Paintings" }}>
         <StatusBadge status={painting.status} />
-        <Link href={`/paintings/${painting.slug}`} target="_blank" className={btn.secondary}>
-          View on site
-        </Link>
+        {painting.status === "draft" ? (
+          <span className="text-sm text-ink-muted">Visible only in admin</span>
+        ) : (
+          <Link href={`/paintings/${painting.slug}`} target="_blank" className={btn.secondary}>
+            View on site
+          </Link>
+        )}
       </PageHeader>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start">

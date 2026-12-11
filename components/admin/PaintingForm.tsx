@@ -72,12 +72,15 @@ export default function PaintingForm({
           </div>
           <div>
             <label htmlFor="pf-status" className={field.label}>Status</label>
-            <select id="pf-status" name="status" defaultValue={painting?.status ?? "available"} className={field.input}>
+            <select id="pf-status" name="status" defaultValue={painting?.status ?? "draft"} className={field.input}>
+              <option value="draft">Draft (hidden from visitors)</option>
               <option value="available">Available</option>
               <option value="reserved">Reserved</option>
               <option value="sold">Sold</option>
             </select>
-            <p className={field.hint}>Sold works show &quot;Sold&quot; with no price.</p>
+            <p className={field.hint}>
+              Draft keeps the work in admin only. Switch to Available to publish. Sold works show &quot;Sold&quot; with no price.
+            </p>
           </div>
         </div>
         <label className="flex min-h-10 items-center gap-3 text-sm text-ink">

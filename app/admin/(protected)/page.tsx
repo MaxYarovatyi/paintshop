@@ -15,6 +15,7 @@ const FILTERS: { key: "" | PaintingStatus; label: string }[] = [
   { key: "available", label: "Available" },
   { key: "reserved", label: "Reserved" },
   { key: "sold", label: "Sold" },
+  { key: "draft", label: "Draft" },
 ];
 
 /** Things worth fixing before a work goes out, shown next to its title. */
@@ -134,9 +135,11 @@ export default async function AdminPaintingsPage({
                   <Link href={editHref} className={`${btn.secondary} ${btn.small}`}>
                     Edit
                   </Link>
-                  <Link href={`/paintings/${p.slug}`} target="_blank" className={`${btn.ghost} ${btn.small}`}>
-                    View
-                  </Link>
+                  {p.status !== "draft" && (
+                    <Link href={`/paintings/${p.slug}`} target="_blank" className={`${btn.ghost} ${btn.small}`}>
+                      View
+                    </Link>
+                  )}
                   <form action={deletePainting.bind(null, p.id)}>
                     <ConfirmSubmit
                       message={`Delete "${p.title}" and all its photos? This cannot be undone.`}

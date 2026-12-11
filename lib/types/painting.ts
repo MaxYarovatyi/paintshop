@@ -1,4 +1,5 @@
-export type PaintingStatus = "available" | "reserved" | "sold";
+/** "draft": exists in admin only and is never shown to visitors. */
+export type PaintingStatus = "draft" | "available" | "reserved" | "sold";
 
 export interface Painting
 {

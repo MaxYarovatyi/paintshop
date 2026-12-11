@@ -24,11 +24,13 @@ export const field = {
 export const card = "rounded-lg border border-canvas-border bg-white";
 
 const STATUS_STYLE: Record<PaintingStatus, string> = {
+  draft: "border border-dashed border-ink/40 bg-white text-ink-muted",
   available: "bg-green-100 text-green-900",
   reserved: "bg-amber-100 text-amber-900",
   sold: "bg-neutral-200 text-neutral-700",
 };
 const STATUS_LABEL: Record<PaintingStatus, string> = {
+  draft: "Draft",
   available: "Available",
   reserved: "Reserved",
   sold: "Sold",
