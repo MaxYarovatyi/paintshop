@@ -69,9 +69,11 @@ export default async function AdminPaintingsPage({
           {paintings.length === 0 ? "No paintings yet. Add the first one." : "No paintings with this status."}
         </div>
       ) : (
-        <ul className={`${card} divide-y divide-canvas-border`}>
-          {/* Column titles, desktop only. */}
-          <li className="hidden grid-cols-[72px_minmax(0,1fr)_110px_90px_120px_140px_auto] items-center gap-4 px-4 py-2 text-xs font-medium text-ink-muted md:grid">
+        <ul className={`${card} divide-y divide-canvas-border lg:grid lg:grid-cols-[88px_minmax(0,1fr)_100px_80px_110px_130px_216px] lg:gap-x-4`}>
+          {/* One column grid shared by every row (subgrid), so columns line up exactly.
+              Column titles, desktop only. The edge tracks include the rows' 16 px side padding,
+              which a subgrid takes out of its first and last columns. */}
+          <li className="hidden items-center px-4 py-2 text-xs font-medium text-ink-muted lg:col-span-7 lg:grid lg:grid-cols-subgrid">
             <span>Photo</span>
             <span>Title</span>
             <span>Status</span>
@@ -87,9 +89,9 @@ export default async function AdminPaintingsPage({
             return (
               <li
                 key={p.id}
-                className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-3 md:grid-cols-[72px_minmax(0,1fr)_110px_90px_120px_140px_auto]"
+                className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-3 lg:col-span-7 lg:grid-cols-subgrid lg:gap-y-0"
               >
-                <Link href={editHref} className="row-span-3 block md:row-span-1" aria-label={`Edit ${p.title}`}>
+                <Link href={editHref} className="row-span-3 block lg:row-span-1" aria-label={`Edit ${p.title}`}>
                   <div className="relative h-[72px] w-[72px] overflow-hidden rounded bg-mat">
                     {image && (
                       <Image
@@ -103,11 +105,12 @@ export default async function AdminPaintingsPage({
                   </div>
                 </Link>
 
-                <div className="min-w-0">
-                  <Link href={editHref} className="font-medium text-ink hover:underline">
+                {/* Title and its pills on one line, centred like the other cells. */}
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                  <Link href={editHref} className="min-w-0 truncate font-medium text-ink hover:underline">
                     {p.title}
                   </Link>
-                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <div className="contents">
                     {p.isFeatured && <Pill tone="info">Featured</Pill>}
                     {warn.map((w) => (
                       <Pill key={w} tone="warn">
@@ -115,23 +118,23 @@ export default async function AdminPaintingsPage({
                       </Pill>
                     ))}
                     {/* Status and price inline on phones, where there are no columns. */}
-                    <span className="md:hidden">
+                    <span className="lg:hidden">
                       <StatusBadge status={p.status} />
                     </span>
-                    <span className="text-sm text-ink md:hidden">{formatPrice(p.priceUsd)}</span>
+                    <span className="text-sm text-ink lg:hidden">{formatPrice(p.priceUsd)}</span>
                   </div>
                 </div>
 
-                <span className="hidden md:block">
+                <span className="hidden items-center lg:flex">
                   <StatusBadge status={p.status} />
                 </span>
-                <span className="hidden text-sm text-ink md:block">{formatPrice(p.priceUsd)}</span>
-                <span className="hidden text-sm text-ink-muted md:block">{sizeLabel(p.widthCm, p.heightCm)}</span>
-                <span className="hidden truncate text-sm text-ink-muted md:block">
+                <span className="hidden text-sm text-ink lg:block">{formatPrice(p.priceUsd)}</span>
+                <span className="hidden text-sm text-ink-muted lg:block">{sizeLabel(p.widthCm, p.heightCm)}</span>
+                <span className="hidden truncate text-sm text-ink-muted lg:block">
                   {p.seriesId ? seriesTitle.get(p.seriesId) : "None"}
                 </span>
 
-                <div className="col-start-2 flex flex-wrap items-center gap-2 md:col-start-auto md:justify-end">
+                <div className="col-start-2 flex flex-wrap items-center gap-2 lg:col-start-auto lg:flex-nowrap lg:justify-end">
                   <Link href={editHref} className={`${btn.secondary} ${btn.small}`}>
                     Edit
                   </Link>
