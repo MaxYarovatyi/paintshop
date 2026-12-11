@@ -14,8 +14,8 @@ export default function LinesBlock({ fallbackPaintingPath }: { fallbackPaintingP
   if (lines.length === 0) return null;
 
   return (
-    <section className="snap-block flex items-center py-12 md:py-16 lg:min-h-[100svh]">
-      <PageContainer className="w-full">
+    <section className="py-16 md:py-24">
+      <PageContainer>
         <div className="grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-8 lg:gap-12">
           {lines.map((line) => {
             return (
@@ -29,11 +29,11 @@ export default function LinesBlock({ fallbackPaintingPath }: { fallbackPaintingP
                     className="object-contain"
                   />
                 </div>
-                <h2 className="mb-2 font-serif text-xl text-ink">{line.title}</h2>
-                <p className="mb-3 text-sm leading-relaxed text-ink-muted">{line.text}</p>
+                <h2 className="mb-2 text-lead font-medium text-ink">{line.title}</h2>
+                <p className="mb-3 text-ink">{line.text}</p>
                 <Link
                   href={line.href}
-                  className="inline-flex min-h-11 items-center text-sm text-ink underline-offset-4 hover:underline"
+                  className="inline-flex min-h-11 items-center text-ink underline underline-offset-4"
                 >
                   {line.linkLabel}
                 </Link>

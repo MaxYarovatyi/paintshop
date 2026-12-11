@@ -1,32 +1,35 @@
 import type { Metadata } from "next";
-import AboutTeaser from "@/components/home/AboutTeaser";
 import DesignersBlock from "@/components/home/DesignersBlock";
-import FeaturedCarousel from "@/components/home/FeaturedCarousel";
 import LinesBlock from "@/components/home/LinesBlock";
 import SeriesBlock from "@/components/home/SeriesBlock";
+import Wall from "@/components/home/Wall";
 import PageContainer from "@/components/layout/PageContainer";
 import { ARTIST_NAME, META_HOME_DESCRIPTION, SHOP_NAME, TAGLINE } from "@/lib/brand";
+import { HOME_INTRO } from "@/lib/home";
+import { primaryImage } from "@/lib/hang";
 import { getLiveSeries, getPublicPaintings } from "@/lib/supabase/publicQueries";
+import { pickWallWorks } from "@/lib/wall";
 
 export const metadata: Metadata = {
   title: { absolute: SHOP_NAME },
   description: META_HOME_DESCRIPTION ?? TAGLINE,
 };
 
+// The about teaser and portrait stay out of the home page until real copy and a portrait exist.
 export default async function HomePage() {
   const [paintings, live] = await Promise.all([getPublicPaintings(), getLiveSeries()]);
-  const featured = paintings.filter((p) => p.isFeatured);
-  const firstImage = (featured[0] ?? paintings[0])?.images[0]?.storagePath ?? null;
+  const wall = pickWallWorks(paintings);
+  const firstImage = wall[0] ? primaryImage(wall[0])?.storagePath ?? null : null;
 
   return (
-    <div className="home-snap">
-      <section className="snap-block snap-first flex items-center py-8 lg:min-h-[calc(100svh-var(--header-h))] lg:py-6">
-        <PageContainer className="w-full">
-          <div className="mb-6 text-center lg:mb-8">
-            <h1 className="font-serif text-3xl leading-tight text-ink md:text-5xl">{ARTIST_NAME}</h1>
-            <p className="mt-2 text-ink-muted">{TAGLINE}</p>
-          </div>
-          {featured.length > 0 && <FeaturedCarousel paintings={featured} />}
+    <>
+      <section aria-labelledby="home-title" className="pt-10 pb-16 md:pt-16 md:pb-24">
+        <PageContainer>
+          <h1 id="home-title" className="sr-only">
+            {SHOP_NAME}, works by {ARTIST_NAME}
+          </h1>
+          <Wall paintings={wall} />
+          {HOME_INTRO && <p className="mt-12 max-w-[60ch] text-lead text-ink">{HOME_INTRO}</p>}
         </PageContainer>
       </section>
 
@@ -35,7 +38,6 @@ export default async function HomePage() {
       )}
       <LinesBlock fallbackPaintingPath={firstImage} />
       <DesignersBlock />
-      <AboutTeaser />
-    </div>
+    </>
   );
 }

@@ -8,14 +8,12 @@ export default function DesignersBlock() {
   if (!DESIGNERS_HEADING && lines.length === 0) return null;
 
   return (
-    <section className="snap-block flex items-center bg-canvas-muted py-12 md:py-16 lg:min-h-[100svh]">
-      <PageContainer className="w-full">
-        <div className="max-w-2xl">
-          {DESIGNERS_HEADING && (
-            <h2 className="mb-6 font-serif text-2xl text-ink md:text-4xl">{DESIGNERS_HEADING}</h2>
-          )}
+    <section className="bg-canvas-muted py-16 md:py-24">
+      <PageContainer>
+        <div className="max-w-[60ch]">
+          {DESIGNERS_HEADING && <h2 className="text-heading font-medium text-ink">{DESIGNERS_HEADING}</h2>}
           {lines.length > 0 && (
-            <div className="mb-8 space-y-3 leading-relaxed text-ink-muted">
+            <div className="mt-6 space-y-3 text-ink">
               {lines.map((line) => (
                 <p key={line}>{line}</p>
               ))}
@@ -24,7 +22,7 @@ export default function DesignersBlock() {
           {DESIGNERS_CTA && (
             <Link
               href={DESIGNERS_HREF}
-              className="inline-flex min-h-11 items-center text-ink underline-offset-4 hover:underline"
+              className="mt-8 inline-flex min-h-11 items-center text-ink underline underline-offset-4"
             >
               {DESIGNERS_CTA}
             </Link>

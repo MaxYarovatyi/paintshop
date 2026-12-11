@@ -9,7 +9,6 @@
     --color-ink-muted: #63625f;
     --color-mat: #7a7a78;
     --color-accent: #1e1e1e;
-    --color-placeholder: #d9d6cf;
 
     --font-sans: var(--font-sans-variable);
     --font-serif: var(--font-serif-variable);
@@ -59,6 +58,7 @@
     .hang {
         --hang-scale: calc((100vw - 3rem) / 60); /* mobile: a 60 cm work fills the column */
         --hang-min: 45%;                         /* mobile: miniatures stay visible */
+        --frame-min: 100%;                       /* mobile: the work fills its slot */
         display: flex;
         flex-wrap: wrap;
         align-items: flex-end;
@@ -66,14 +66,36 @@
         row-gap: 3.5rem;
     }
     @media (min-width: 768px) {
-        .hang { --hang-scale: 5px; --hang-min: 0px; column-gap: 3rem; row-gap: 5rem; }
+        .hang { --hang-scale: 5px; --hang-min: 0px; --frame-min: 0px; column-gap: 3rem; row-gap: 5rem; }
     }
     @media (min-width: 1024px) {
         .hang { --hang-scale: 6px; column-gap: 4rem; row-gap: 6rem; }
     }
+    /* The work keeps its true scale; its slot is never narrower than a readable label. */
     .hang-work {
+        --scaled: calc(var(--w) * var(--hang-scale));
         flex: none;
-        width: min(100%, max(var(--hang-min), calc(var(--w) * var(--hang-scale))));
+        width: min(100%, max(var(--hang-min), var(--scaled), 10rem));
+    }
+    .hang-work .hang-frame {
+        width: min(100%, max(var(--frame-min), var(--scaled)));
+    }
+    /* Home wall: one row that scrolls sideways when it does not fit. */
+    .hang.hang-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        scroll-padding-inline: 1.5rem;
+        padding-bottom: 1.25rem;
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-ink-muted) transparent;
+    }
+    .hang-row > .hang-work {
+        max-width: 80vw;
+        scroll-snap-align: start;
+    }
+    @media (min-width: 768px) {
+        .hang.hang-row { scroll-padding-inline: 2.5rem; }
     }
     .hang-frame {
         position: relative;
@@ -87,30 +109,11 @@
     to { opacity: 1; }
 }
 
-.fade-in {
-    animation: fade-in 200ms ease-out both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .fade-in { animation: none; }
-}
-
-
-/* Home page: the document scrolls; blocks snap on large screens only. Proximity, never
-   mandatory, so a block taller than the screen stays fully readable. */
-:root {
-    --header-h: 4.8125rem;
-}
-
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-    html:has(.home-snap) {
-        scroll-snap-type: y proximity;
-    }
-    .home-snap .snap-block {
-        scroll-snap-align: start;
-    }
-    /* The header scrolls away, so the first block snaps to the very top of the page. */
-    .home-snap .snap-first {
-        scroll-margin-top: var(--header-h);
+/* The site's one orchestrated motion: the home wall fades in from left to right. */
+@media (prefers-reduced-motion: no-preference) {
+    .wall-enter {
+        animation: fade-in 400ms ease-out both;
+        animation-delay: calc(var(--i, 0) * 60ms);
     }
 }
+
