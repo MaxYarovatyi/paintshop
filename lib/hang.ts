@@ -4,9 +4,9 @@
 
 import type { Painting } from "./types/painting";
 
-export const HANG_SCALE_PX = { tablet: 5, desktop: 6 } as const;
+export const HANG_SCALE_PX = { tablet: 7.5, desktop: 10 } as const;
 /** On mobile the widest typical work (this many cm) fills the column. */
-export const HANG_MOBILE_FULL_CM = 60;
+export const HANG_MOBILE_FULL_CM = 40;
 /** On mobile no work is narrower than this share of the column, so miniatures stay visible. */
 export const HANG_MOBILE_MIN_PCT = 45;
 /** Works narrower than this hang at this width, so very small works stay visible. */

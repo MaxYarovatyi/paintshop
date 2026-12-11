@@ -54,23 +54,23 @@
     }
 
     /* Relative-scale hang. A work is --w cm wide; --hang-scale turns cm into px. Rows wrap and
-       hang from a common bottom line, like works on a wall, not cells in a grid. */
+       are centred both ways, like works on a wall, not cells in a grid. */
     .hang {
-        --hang-scale: calc((100vw - 3rem) / 60); /* mobile: a 60 cm work fills the column */
+        --hang-scale: calc((100vw - 3rem) / 40); /* mobile: a 40 cm work fills the column */
         --hang-min: 45%;                         /* mobile: miniatures stay visible */
         --frame-min: 100%;                       /* mobile: the work fills its slot */
         display: flex;
         flex-wrap: wrap;
-        align-items: flex-end;
+        align-items: center;
         justify-content: center;
         column-gap: 2rem;
         row-gap: 3.5rem;
     }
     @media (min-width: 768px) {
-        .hang { --hang-scale: 5px; --hang-min: 0px; --frame-min: 0px; column-gap: 3rem; row-gap: 5rem; }
+        .hang { --hang-scale: 7.5px; --hang-min: 0px; --frame-min: 0px; column-gap: 3rem; row-gap: 5rem; }
     }
     @media (min-width: 1024px) {
-        .hang { --hang-scale: 6px; column-gap: 4rem; row-gap: 6rem; }
+        .hang { --hang-scale: 10px; column-gap: 4rem; row-gap: 6rem; }
     }
     /* The work keeps its true scale; its slot is never narrower than a readable label. */
     .hang-work {
@@ -91,9 +91,9 @@
         --edge: 1.5rem;
         --gap: 2rem;
         --avail-h: max(14rem, calc(100svh - 17rem));
-        /* Fixed height, so the page below does not move as windows change size. */
+        /* Fixed height, so the page below does not move as windows change size. Works sit centred. */
         display: flex;
-        align-items: flex-end;
+        align-items: center;
         height: calc(var(--avail-h) + 5.5rem);
     }
     @media (min-width: 768px) {
@@ -117,7 +117,7 @@
         );
         flex: none;
         display: flex;
-        align-items: flex-end;
+        align-items: center;
         gap: var(--gap);
         width: max-content;
         transform: translateX(calc(
