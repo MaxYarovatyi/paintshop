@@ -5,13 +5,13 @@ import PageContainer from "./PageContainer";
 
 export default function Header() {
     return (
-        <header className="py-6 border-b border-canvas-border z-40">
-            <PageContainer className="flex items-center justify-between relative">
-            <Link href="/" className="font-serif text-xl tracking-tight text-ink">
-                {SHOP_NAME}
-            </Link>
-            <Nav />
+        <header className="relative z-40 border-b border-canvas-border py-4">
+            <PageContainer className="relative flex items-center justify-between">
+                <Link href="/" className="inline-flex min-h-11 items-center text-lead font-medium text-ink">
+                    {SHOP_NAME}
+                </Link>
+                <Nav />
             </PageContainer>
         </header>
-    )
+    );
 }
