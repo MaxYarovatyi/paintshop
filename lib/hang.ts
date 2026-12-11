@@ -43,9 +43,9 @@ export function hangSizes(p: Pick<Painting, "widthCm">): string {
 const cm = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
-/** "40 × 60 cm", with thin spaces around the sign. */
+/** "40 × 60 cm", with narrow no-break spaces around the sign, and no break before "cm". */
 export function sizeLabel(widthCm: number, heightCm: number): string {
-  return `${cm.format(widthCm)} × ${cm.format(heightCm)} cm`;
+  return `${cm.format(widthCm)}\u202f×\u202f${cm.format(heightCm)}\u00a0cm`;
 }
 
 /** Second line of a wall label: medium, then size. */
