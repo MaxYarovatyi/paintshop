@@ -9,8 +9,17 @@ export const HANG_SCALE_PX = { tablet: 5, desktop: 6 } as const;
 export const HANG_MOBILE_FULL_CM = 60;
 /** On mobile no work is narrower than this share of the column, so miniatures stay visible. */
 export const HANG_MOBILE_MIN_PCT = 45;
+/** Works narrower than this hang at this width, so very small works stay visible. */
+export const HANG_MIN_CM = 20;
+/** Width used when a work has no size. */
+const HANG_DEFAULT_CM = 30;
 
 type HangInput = Pick<Painting, "widthCm" | "heightCm" | "images">;
+
+/** Width in cm the work hangs at: its real width, never below HANG_MIN_CM. */
+export function hangWidthCm(widthCm: number): number {
+  return widthCm > 0 ? Math.max(widthCm, HANG_MIN_CM) : HANG_DEFAULT_CM;
+}
 
 export function primaryImage<T extends Pick<Painting, "images">>(p: T) {
   return p.images.find((i) => i.isPrimary) ?? p.images[0];
@@ -26,12 +35,12 @@ export function hangRatio(p: HangInput): number {
 
 /** Inline custom properties read by .hang-work and .hang-frame. */
 export function hangStyle(p: HangInput): Record<string, string | number> {
-  return { "--w": p.widthCm > 0 ? p.widthCm : 30, "--ratio": hangRatio(p) };
+  return { "--w": hangWidthCm(p.widthCm), "--ratio": hangRatio(p) };
 }
 
 /** `sizes` for next/image, matching the CSS widths at each breakpoint. */
 export function hangSizes(p: Pick<Painting, "widthCm">): string {
-  const w = p.widthCm > 0 ? p.widthCm : 30;
+  const w = hangWidthCm(p.widthCm);
   const mobileVw = Math.min(100, Math.max(HANG_MOBILE_MIN_PCT, Math.round((w / HANG_MOBILE_FULL_CM) * 100)));
   return [
     `(min-width: 1024px) ${Math.round(w * HANG_SCALE_PX.desktop)}px`,
