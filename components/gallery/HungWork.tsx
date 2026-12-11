@@ -7,7 +7,7 @@ import { getPaintingImageUrl } from "@/lib/utils/imageUrl";
 
 /**
  * One work on the wall at its relative scale, with its wall label. Must sit inside a
- * `.hang` (or `.hang-row`) container, which sets the px-per-cm scale.
+ * `.hang` container, which sets the px-per-cm scale.
  */
 export default function HungWork({
   painting,

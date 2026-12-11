@@ -23,14 +23,17 @@ export default async function HomePage() {
 
   return (
     <>
-      <section aria-labelledby="home-title" className="pt-10 pb-16 md:pt-16 md:pb-24">
-        <PageContainer>
-          <h1 id="home-title" className="sr-only">
-            {SHOP_NAME}, works by {ARTIST_NAME}
-          </h1>
-          <Wall paintings={wall} />
-          {HOME_INTRO && <p className="mt-12 max-w-[60ch] text-lead text-ink">{HOME_INTRO}</p>}
-        </PageContainer>
+      <section aria-labelledby="home-title" className="pt-6 pb-16 md:pt-8 md:pb-24">
+        <h1 id="home-title" className="sr-only">
+          {SHOP_NAME}, works by {ARTIST_NAME}
+        </h1>
+        {/* Full width: the carousel sizes itself to the screen. */}
+        <Wall paintings={wall} />
+        {HOME_INTRO && (
+          <PageContainer>
+            <p className="mx-auto mt-12 max-w-[60ch] text-center text-lead text-ink">{HOME_INTRO}</p>
+          </PageContainer>
+        )}
       </section>
 
       {live && live.paintings.length > 0 && (
