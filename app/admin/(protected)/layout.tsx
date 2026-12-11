@@ -14,7 +14,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <Link href="/admin" className="text-lead font-medium text-ink">
               Admin
             </Link>
-            <AdminNav />
+            {/* The active tab reads the URL, which is request-time data. */}
+            <Suspense fallback={<div className="h-10" />}>
+              <AdminNav />
+            </Suspense>
           </div>
           <div className="flex items-center gap-2">
             <Link href="/" target="_blank" className={btn.ghost}>
