@@ -52,6 +52,33 @@ body {
 }
 
 
+/* Relative-scale hang. A work is --w cm wide; --hang-scale turns cm into px. Rows wrap and
+   hang from a common bottom line, like works on a wall, not cells in a grid. */
+.hang {
+    --hang-scale: calc((100vw - 3rem) / 60); /* mobile: a 60 cm work fills the column */
+    --hang-min: 45%;                         /* mobile: miniatures stay visible */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    column-gap: 2rem;
+    row-gap: 3.5rem;
+}
+@media (min-width: 768px) {
+    .hang { --hang-scale: 5px; --hang-min: 0px; column-gap: 3rem; row-gap: 5rem; }
+}
+@media (min-width: 1024px) {
+    .hang { --hang-scale: 6px; column-gap: 4rem; row-gap: 6rem; }
+}
+.hang-work {
+    flex: none;
+    width: min(100%, max(var(--hang-min), calc(var(--w) * var(--hang-scale))));
+}
+.hang-frame {
+    position: relative;
+    aspect-ratio: var(--ratio);
+    background: var(--color-mat);
+}
+
 @keyframes fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
