@@ -1,6 +1,5 @@
 import Link from "next/link";
 import PageContainer from "@/components/layout/PageContainer";
-import Eyebrow from "@/components/layout/Eyebrow";
 import { ARTIST_NAME } from "@/lib/brand";
 import { ABOUT_PORTRAIT_PATH, ABOUT_TEASER } from "@/lib/home";
 import PortraitPlaceholder from "./PortraitPlaceholder";
@@ -16,7 +15,6 @@ export default function AboutTeaser() {
             <PortraitPlaceholder imagePath={ABOUT_PORTRAIT_PATH} />
           </div>
           <div className="max-w-lg">
-            <Eyebrow>About</Eyebrow>
             <h2 className="mb-4 font-serif text-2xl text-ink md:text-3xl">{ARTIST_NAME}</h2>
             <p className="mb-6 leading-relaxed text-ink-muted">{ABOUT_TEASER}</p>
             <Link

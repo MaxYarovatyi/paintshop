@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import PageContainer from "@/components/layout/PageContainer";
-import Eyebrow from "@/components/layout/Eyebrow";
 import type { Painting } from "@/lib/types/painting";
 import type { Series } from "@/lib/types/series";
 import { getPaintingImageUrl } from "@/lib/utils/imageUrl";
@@ -18,7 +17,7 @@ export default function SeriesBlock({
     <section className="snap-block flex items-center py-12 md:py-16 lg:min-h-[100svh]">
       <PageContainer className="w-full">
         <div className="mb-8 max-w-2xl">
-          <Eyebrow>Series</Eyebrow>
+          <p className="mb-2 text-caption text-ink-muted">Current series</p>
           <h2 className="mb-3 font-serif text-2xl text-ink md:text-4xl">{series.title}</h2>
           {series.intro && <p className="leading-relaxed text-ink-muted">{series.intro}</p>}
         </div>

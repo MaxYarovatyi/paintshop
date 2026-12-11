@@ -3,13 +3,13 @@ import type { PaintingStatus } from "@/lib/types/painting";
 
 export default function PriceTag({ priceUsd, status }: { priceUsd: number; status: PaintingStatus }) {
   if (status === "sold") {
-    return <span className="text-sm uppercase tracking-wide text-ink-muted">Sold</span>;
+    return <span className="text-lead text-ink">Sold</span>;
   }
   return (
     <div className="flex items-baseline gap-3">
-      <span className="text-xl">{formatPrice(priceUsd)}</span>
+      <span className="text-lead">{formatPrice(priceUsd)}</span>
       {status === "reserved" && (
-        <span className="text-sm uppercase tracking-wide text-ink-muted">Reserved</span>
+        <span className="text-ink-muted">Reserved</span>
       )}
     </div>
   );

@@ -100,7 +100,7 @@ const jsonLd = {
 
           {painting.status === "available" && (
             <section aria-labelledby="inquire" className="mb-10">
-              <h2 id="inquire" className="mb-4 text-xs uppercase tracking-wide text-ink-muted">
+              <h2 id="inquire" className="mb-4 text-lead font-medium text-ink">
                 Inquire about this work
               </h2>
               <InquiryForm paintingId={painting.id} />

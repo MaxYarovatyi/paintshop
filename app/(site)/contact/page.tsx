@@ -23,7 +23,7 @@ export default function ContactPage() {
 
         <h2
           id="designers"
-          className="text-xs uppercase tracking-[0.12em] text-ink-muted mb-3 scroll-mt-6"
+          className="mb-3 scroll-mt-6 text-lead font-medium text-ink"
         >
           Commissions, murals and other projects
         </h2>

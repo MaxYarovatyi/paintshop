@@ -31,52 +31,55 @@
     --max-width-content: 1400px;
 }
 
-body {
-    font-family: var(--font-sans);
-    font-size: var(--text-body);
-    line-height: 1.5;
+@layer base {
+    body {
+        font-family: var(--font-sans);
+        font-size: var(--text-body);
+        line-height: 1.5;
+    }
+
+    /* One visible focus style for every interactive element. */
+    :focus-visible {
+        outline: 2px solid var(--color-ink);
+        outline-offset: 3px;
+    }
 }
 
-/* Long reading text: artist statement, series intro, About body. */
-.reading {
-    font-family: var(--font-serif);
-    font-weight: 300;
-    line-height: 1.6;
-    max-width: 68ch;
-}
+@layer components {
+    /* Long reading text: artist statement, series intro, About body. */
+    .reading {
+        font-family: var(--font-serif);
+        font-weight: 300;
+        line-height: 1.6;
+        max-width: 68ch;
+    }
 
-/* One visible focus style for every interactive element. */
-:focus-visible {
-    outline: 2px solid var(--color-ink);
-    outline-offset: 3px;
-}
-
-
-/* Relative-scale hang. A work is --w cm wide; --hang-scale turns cm into px. Rows wrap and
-   hang from a common bottom line, like works on a wall, not cells in a grid. */
-.hang {
-    --hang-scale: calc((100vw - 3rem) / 60); /* mobile: a 60 cm work fills the column */
-    --hang-min: 45%;                         /* mobile: miniatures stay visible */
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    column-gap: 2rem;
-    row-gap: 3.5rem;
-}
-@media (min-width: 768px) {
-    .hang { --hang-scale: 5px; --hang-min: 0px; column-gap: 3rem; row-gap: 5rem; }
-}
-@media (min-width: 1024px) {
-    .hang { --hang-scale: 6px; column-gap: 4rem; row-gap: 6rem; }
-}
-.hang-work {
-    flex: none;
-    width: min(100%, max(var(--hang-min), calc(var(--w) * var(--hang-scale))));
-}
-.hang-frame {
-    position: relative;
-    aspect-ratio: var(--ratio);
-    background: var(--color-mat);
+    /* Relative-scale hang. A work is --w cm wide; --hang-scale turns cm into px. Rows wrap and
+       hang from a common bottom line, like works on a wall, not cells in a grid. */
+    .hang {
+        --hang-scale: calc((100vw - 3rem) / 60); /* mobile: a 60 cm work fills the column */
+        --hang-min: 45%;                         /* mobile: miniatures stay visible */
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        column-gap: 2rem;
+        row-gap: 3.5rem;
+    }
+    @media (min-width: 768px) {
+        .hang { --hang-scale: 5px; --hang-min: 0px; column-gap: 3rem; row-gap: 5rem; }
+    }
+    @media (min-width: 1024px) {
+        .hang { --hang-scale: 6px; column-gap: 4rem; row-gap: 6rem; }
+    }
+    .hang-work {
+        flex: none;
+        width: min(100%, max(var(--hang-min), calc(var(--w) * var(--hang-scale))));
+    }
+    .hang-frame {
+        position: relative;
+        aspect-ratio: var(--ratio);
+        background: var(--color-mat);
+    }
 }
 
 @keyframes fade-in {

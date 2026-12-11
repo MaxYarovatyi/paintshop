@@ -115,7 +115,7 @@ export default function ContactFields({
           placeholder={contactPlaceholder(channel)}
           inputMode={isPhoneOnly ? "tel" : channel === "email" ? "email" : "text"}
           required
-          className="flex-1 min-w-0 bg-transparent py-2 text-base sm:text-sm focus:outline-none"
+          className="flex-1 min-w-0 bg-transparent py-2 text-base sm:text-sm"
         />
       </div>
 
@@ -165,7 +165,7 @@ export default function ContactFields({
         >
           {ZONES.map((zone) => (
             <div key={zone}>
-              <p className="px-3 pt-3 pb-1 text-xs uppercase tracking-wide text-ink-muted">
+              <p className="px-3 pt-3 pb-1 text-caption text-ink-muted">
                 {ZONE_LABELS[zone]}
               </p>
               {COUNTRIES.filter((c) => c.zone === zone).map((c) => (
