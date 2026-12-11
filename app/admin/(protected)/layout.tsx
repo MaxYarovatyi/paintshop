@@ -2,22 +2,33 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { signOut } from "@/lib/actions/auth";
+import AdminNav from "@/components/admin/AdminNav";
+import { btn } from "@/components/admin/ui";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-canvas">
-      <header className="border-b border-neutral-200 px-8 py-4 flex items-center justify-between">
-        <Link href="/admin" className="font-serif text-lg">Admin</Link>
-        <nav className="flex items-center gap-6 text-sm">
-          <Link href="/admin/paintings/new">+ New painting</Link>
-          <Link href="/admin/inquiries">Inquiries</Link>
-          <Link href="/admin/series">Series</Link>
-          <form action={signOut}>
-            <button type="submit" className="text-ink-muted">Log out</button>
-          </form>
-        </nav>
+    <div className="min-h-screen bg-canvas-muted">
+      <header className="sticky top-0 z-30 border-b border-canvas-border bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-8">
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/admin" className="text-lead font-medium text-ink">
+              Admin
+            </Link>
+            <AdminNav />
+          </div>
+          <div className="flex items-center gap-2">
+            <Link href="/" target="_blank" className={btn.ghost}>
+              View site
+            </Link>
+            <form action={signOut}>
+              <button type="submit" className={btn.ghost}>
+                Log out
+              </button>
+            </form>
+          </div>
+        </div>
       </header>
-      <main className="px-8 py-10">
+      <main className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-10">
         {/* Admin pages read the session, which is request-time data. */}
         <Suspense fallback={<p className="text-ink-muted">Loading…</p>}>{children}</Suspense>
       </main>
