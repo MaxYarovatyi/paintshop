@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
-import { Newsreader, Instrument_Sans} from "next/font/google";
+import { Schibsted_Grotesk, Spectral } from "next/font/google";
 import { SHOP_NAME, TAGLINE, SITE_URL } from "@/lib/brand";
 import "./globals.css";
 import "flag-icons/css/flag-icons.min.css";
 
-const sans = Instrument_Sans({
+// Interface, headings, wall labels. Variable font; only 400 and 500 are used.
+const sans = Schibsted_Grotesk({
   variable: "--font-sans-variable",
   subsets: ["latin"],
 });
 
-const serif = Newsreader({
+// Long reading text only.
+const serif = Spectral({
   variable: "--font-serif-variable",
   subsets: ["latin"],
+  weight: ["300", "400"],
 });
 
 export const metadata: Metadata = {
