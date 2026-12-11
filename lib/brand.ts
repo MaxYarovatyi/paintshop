@@ -13,6 +13,9 @@ export const TAGLINE = "Original paintings, shipped worldwide from Ukraine.";
 export const SHIPPING_LINE = "Shipping to Ukraine, Europe, USA";
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://paintshop-seven.vercel.app";
 
+/** About page paragraphs. Null hides the About page, its nav link and its sitemap entry. */
+export const ABOUT_BODY: string[] | null = null;
+
 export const GALLERY_EMPTY_AVAILABLE: string | null = null;
 
 export const CONTACT_INTRO: string | null =

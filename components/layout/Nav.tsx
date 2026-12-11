@@ -2,12 +2,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { ABOUT_BODY } from "@/lib/brand";
 
 const links = [
     { href: "/gallery", label: "Works", match: ["/gallery", "/paintings"] },
     { href: "/about", label: "About", match: ["/about"] },
     { href: "/contact", label: "Contact", match: ["/contact"] },
-];
+].filter((l) => l.href !== "/about" || ABOUT_BODY !== null);
 
 export default function Nav() {
     const pathname = usePathname();
