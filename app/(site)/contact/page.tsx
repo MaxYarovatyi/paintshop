@@ -19,7 +19,7 @@ export default function ContactPage() {
     <PageContainer className="py-10 md:py-16">
       <div className="max-w-[68ch]">
         <h1 className="mb-6 text-heading font-medium text-ink">Contact</h1>
-        {CONTACT_INTRO && <p className="reading mb-10 text-lead text-ink">{CONTACT_INTRO}</p>}
+        {CONTACT_INTRO && <p className="reading mb-10 text-lead text-ink font-light">{CONTACT_INTRO}</p>}
 
         <h2
           id="designers"

@@ -48,7 +48,7 @@
     /* Long reading text: artist statement, series intro, About body. */
     .reading {
         font-family: var(--font-serif);
-        font-weight: 300;
+        font-weight: 400; /* 300 only at lead size and up, via font-light */
         line-height: 1.6;
         max-width: 68ch;
     }

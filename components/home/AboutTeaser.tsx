@@ -16,7 +16,7 @@ export default function AboutTeaser() {
           </div>
           <div className="max-w-lg">
             <h2 className="mb-4 text-heading font-medium text-ink">{ARTIST_NAME}</h2>
-            <p className="reading mb-6 text-lead text-ink">{ABOUT_TEASER}</p>
+            <p className="reading mb-6 text-lead text-ink font-light">{ABOUT_TEASER}</p>
             <Link
               href="/about"
               className="inline-flex min-h-11 items-center text-ink underline underline-offset-4"

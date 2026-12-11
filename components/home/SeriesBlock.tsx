@@ -17,7 +17,7 @@ export default function SeriesBlock({
         <div className="mb-10 md:mb-14">
           <p className="mb-2 text-caption text-ink-muted">Current series</p>
           <h2 id="series-title" className="text-heading font-medium text-ink">{series.title}</h2>
-          {series.intro && <p className="reading mt-4 text-lead text-ink">{series.intro}</p>}
+          {series.intro && <p className="reading mt-4 text-lead text-ink font-light">{series.intro}</p>}
         </div>
 
         <ul className="hang">
