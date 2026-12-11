@@ -1,6 +1,8 @@
 import PageContainer from "@/components/layout/PageContainer";
 import {
+  CONTACT_DESIGNERS,
   CONTACT_EMAIL,
+  CONTACT_INTRO,
   CONTACT_TELEGRAM_URL,
   CONTACT_WHATSAPP_URL,
 } from "@/lib/brand";
@@ -10,47 +12,45 @@ export const metadata = {
   description: "Get in touch about a painting, a commission or a project.",
 };
 
-const linkClass = "underline underline-offset-4 hover:text-ink";
+const linkClass = "inline-flex min-h-11 items-center underline underline-offset-4";
 
 export default function ContactPage() {
   return (
-    <PageContainer className="py-12 md:py-16">
-      <div className="max-w-xl">
-        <h1 className="font-serif text-3xl mb-6 text-ink">Contact</h1>
-        <p className="text-ink-muted leading-relaxed mb-8">
-          For questions about a specific painting, use the inquiry form on its page. It lets
-          you pick the contact method that works best for you, and we will follow up there
-          directly.
-        </p>
+    <PageContainer className="py-10 md:py-16">
+      <div className="max-w-[68ch]">
+        <h1 className="mb-6 text-heading font-medium text-ink">Contact</h1>
+        {CONTACT_INTRO && <p className="reading mb-10 text-lead text-ink font-light">{CONTACT_INTRO}</p>}
 
         <h2
           id="designers"
-          className="text-xs uppercase tracking-[0.12em] text-ink-muted mb-3 scroll-mt-6"
+          className="mb-3 scroll-mt-6 text-lead font-medium text-ink"
         >
           Commissions, murals and other projects
         </h2>
-        <p className="text-ink-muted leading-relaxed mb-4">
-          For work that is not tied to a painting, write to us directly.
-        </p>
-        <ul className="space-y-2 text-ink-muted">
+        {CONTACT_DESIGNERS && <p className="reading mb-4 text-ink">{CONTACT_DESIGNERS}</p>}
+        <ul className="text-ink">
           <li>
             Email:{" "}
             <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>
               {CONTACT_EMAIL}
             </a>
           </li>
-          <li>
-            Telegram:{" "}
-            <a href={CONTACT_TELEGRAM_URL} className={linkClass} rel="noopener noreferrer">
-              Open a chat
-            </a>
-          </li>
-          <li>
-            WhatsApp:{" "}
-            <a href={CONTACT_WHATSAPP_URL} className={linkClass} rel="noopener noreferrer">
-              Open a chat
-            </a>
-          </li>
+          {CONTACT_TELEGRAM_URL && (
+            <li>
+              Telegram:{" "}
+              <a href={CONTACT_TELEGRAM_URL} className={linkClass} rel="noopener noreferrer">
+                Open a chat
+              </a>
+            </li>
+          )}
+          {CONTACT_WHATSAPP_URL && (
+            <li>
+              WhatsApp:{" "}
+              <a href={CONTACT_WHATSAPP_URL} className={linkClass} rel="noopener noreferrer">
+                Open a chat
+              </a>
+            </li>
+          )}
         </ul>
       </div>
     </PageContainer>

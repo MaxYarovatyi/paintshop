@@ -42,7 +42,7 @@ export function contactPlaceholder(channel: string): string{
     const type = CHANNEL_CONTACT_TYPE[channel];
     if(type === "phone") return "XX XXX XX XX";
     if(type === "username") return "@username";
-    if(type === "email") return "name@example.com";
+    if(type === "email") return "Email address";
     return "Number or @username";
 }
 

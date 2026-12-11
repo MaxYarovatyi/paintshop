@@ -99,17 +99,18 @@ export default function InquiryForm({ paintingId }: { paintingId: string }) {
 
   return (
      <form onSubmit={handleSubmit} className="relative space-y-4">
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="text-red-700">{error}</p>}
 
       <div>
-        <p className="text-sm text-ink-muted mb-2">Preferred contact method</p>
-        <div className="flex flex-wrap gap-2">
+        <p id="channel-label" className="text-caption text-ink-muted mb-2">Preferred contact method</p>
+        <div role="group" aria-labelledby="channel-label" className="flex flex-wrap gap-2">
           {CONTACT_CHANNELS.map((c) => (
             <button
               key={c.name}
               type="button"
               onClick={() => handleChannelChange(c.name)}
-              className={`px-3 py-3 sm:py-1.5 text-sm border transition-colors ${
+              aria-pressed={channel === c.name}
+              className={`min-h-11 px-3 border transition-colors ${
                 channel === c.name ? "border-ink bg-ink text-canvas" : "border-canvas-border text-ink-muted"
               }`}
             >
@@ -119,9 +120,9 @@ export default function InquiryForm({ paintingId }: { paintingId: string }) {
         </div>
       </div>
 
-      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" required maxLength={80}
-        className="w-full border-b border-canvas-border py-2 text-base sm:text-sm focus:outline-none focus:border-ink" />
-      {nameError && <p className="text-xs text-red-600 -mt-2">{nameError}</p>}
+      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" aria-label="Your name" required maxLength={80}
+        className="w-full min-h-11 border-b border-canvas-border bg-transparent py-2 text-base placeholder:text-ink-muted focus:border-ink" />
+      {nameError && <p className="text-caption text-red-700 -mt-2">{nameError}</p>}
 
       <ContactFields
         channel={channel}
@@ -132,9 +133,9 @@ export default function InquiryForm({ paintingId }: { paintingId: string }) {
         error={contactError}
       />
 
-      <textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Message (optional)" rows={3} maxLength={MAX_MESSAGE}
-        className="w-full border-b border-canvas-border py-2 text-base sm:text-sm focus:outline-none focus:border-ink" />
-      {messageError && <p className="text-xs text-red-600 -mt-2">{messageError}</p>}
+      <textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Message (optional)" aria-label="Message (optional)" rows={3} maxLength={MAX_MESSAGE}
+        className="w-full border-b border-canvas-border bg-transparent py-2 text-base placeholder:text-ink-muted focus:border-ink" />
+      {messageError && <p className="text-caption text-red-700 -mt-2">{messageError}</p>}
 
       {/* Honeypot: hidden from people, filled by bots. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
@@ -148,7 +149,7 @@ export default function InquiryForm({ paintingId }: { paintingId: string }) {
       <TurnstileWidget onToken={setTurnstileToken} />
 
       <button type="submit" disabled={isPending || !formToken || !turnstileToken}
-        className="w-full bg-ink text-canvas py-3 text-sm uppercase tracking-wide disabled:opacity-40 disabled:cursor-not-allowed">
+        className="w-full min-h-11 bg-ink text-canvas py-3 font-medium disabled:opacity-40 disabled:cursor-not-allowed">
         {isPending ? "Sending…" : "Send inquiry"}
       </button>
     </form>

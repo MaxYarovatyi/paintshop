@@ -1,50 +1,167 @@
 @import "tailwindcss";
 
 @theme {
-    --color-canvas: #faf8f3;
-    --color-canvas-muted: #f1ebe0;
-    --color-canvas-border: #e4dbc9;
-    --color-ink: #211f1c;
-    --color-ink-muted: #6f6a5f;
-    --color-accent: #000000;
-    --color-placeholder: #d9d6cf;
+    /* The wall: neutral, so the works carry all the colour. */
+    --color-canvas: #eeedea;
+    --color-canvas-muted: #f7f7f5;
+    --color-canvas-border: #d9d7d2;
+    --color-ink: #1e1e1e;
+    --color-ink-muted: #63625f;
+    --color-mat: #7a7a78;
+    --color-accent: #1e1e1e;
 
     --font-sans: var(--font-sans-variable);
     --font-serif: var(--font-serif-variable);
 
+    /* Major third on a 16 px base: 13 / 16 / 20 / 25 / 31 / 39. */
+    --text-caption: 0.8125rem;
+    --text-caption--line-height: 1.5;
+    --text-body: 1rem;
+    --text-body--line-height: 1.5;
+    --text-lead: 1.25rem;
+    --text-lead--line-height: 1.4;
+    --text-title: 1.5625rem;
+    --text-title--line-height: 1.25;
+    --text-heading: 1.9375rem;
+    --text-heading--line-height: 1.2;
+    --text-display: 2.4375rem;
+    --text-display--line-height: 1.15;
+
     --max-width-content: 1400px;
 }
 
+@layer base {
+    body {
+        font-family: var(--font-sans);
+        font-size: var(--text-body);
+        line-height: 1.5;
+    }
+
+    /* One visible focus style for every interactive element. */
+    :focus-visible {
+        outline: 2px solid var(--color-ink);
+        outline-offset: 3px;
+    }
+}
+
+@layer components {
+    /* Long reading text: artist statement, series intro, About body. */
+    .reading {
+        font-family: var(--font-serif);
+        font-weight: 400; /* 300 only at lead size and up, via font-light */
+        line-height: 1.6;
+        max-width: 68ch;
+    }
+
+    /* Relative-scale hang. A work is --w cm wide; --hang-scale turns cm into px. Rows wrap and
+       are centred both ways, like works on a wall, not cells in a grid. */
+    .hang {
+        --hang-scale: calc((100vw - 3rem) / 40); /* mobile: a 40 cm work fills the column */
+        --hang-min: 45%;                         /* mobile: miniatures stay visible */
+        --frame-min: 100%;                       /* mobile: the work fills its slot */
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        column-gap: 2rem;
+        row-gap: 3.5rem;
+    }
+    @media (min-width: 768px) {
+        .hang { --hang-scale: 7.5px; --hang-min: 0px; --frame-min: 0px; column-gap: 3rem; row-gap: 5rem; }
+    }
+    @media (min-width: 1024px) {
+        .hang { --hang-scale: 10px; column-gap: 4rem; row-gap: 6rem; }
+    }
+    /* The work keeps its true scale; its slot is never narrower than a readable label. */
+    .hang-work {
+        --scaled: calc(var(--w) * var(--hang-scale));
+        flex: none;
+        width: min(100%, max(var(--hang-min), var(--scaled), 10rem));
+    }
+    .hang-work .hang-frame {
+        width: min(100%, max(var(--frame-min), var(--scaled)));
+    }
+    /* Home carousel. Each window of 1, 2 or 3 works (phone, tablet, desktop) gets the largest
+       px-per-cm scale (--s) that fits its total width and its tallest work in the height left
+       after the header, label and Pause button; works in a window keep their relative scale.
+       The track moves so the window starting at --k is centred. No manual scrolling. */
+    .wall {
+        container-type: inline-size;
+        overflow: hidden;
+        --edge: 1.5rem;
+        --gap: 2rem;
+        --avail-h: max(14rem, calc(100svh - 17rem));
+        /* Fixed height, so the page below does not move as windows change size. Works sit centred. */
+        display: flex;
+        align-items: center;
+        height: calc(var(--avail-h) + 5.5rem);
+    }
+    @media (min-width: 768px) {
+        .wall { --edge: 2.5rem; --gap: 3rem; }
+    }
+    @media (min-width: 1024px) {
+        .wall { --gap: 4rem; }
+    }
+    /* The per-window numbers are set inline on the track, so pick them there. */
+    .wall-track { --h: var(--h1); --g: var(--g1); --win: var(--win1); }
+    @media (min-width: 768px) {
+        .wall-track { --h: var(--h2); --g: var(--g2); --win: var(--win2); }
+    }
+    @media (min-width: 1024px) {
+        .wall-track { --h: var(--h3); --g: var(--g3); --win: var(--win3); }
+    }
+    .wall-track {
+        --s: min(
+            calc(var(--avail-h) / var(--h)),
+            calc((100cqw - 2 * var(--edge) - var(--g) * var(--gap)) / var(--win))
+        );
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: var(--gap);
+        width: max-content;
+        transform: translateX(calc(
+            50cqw - var(--s) * (var(--pre) + var(--win) / 2) - var(--gap) * (var(--k) + var(--g) / 2)
+        ));
+    }
+    .wall-item {
+        flex: none;
+        width: calc(var(--w) * var(--s));
+        opacity: 0;
+        pointer-events: none;
+    }
+    .wall-item .hang-frame { width: 100%; }
+    /* Only the works in the window show: one on phones, two on tablets, three on desktops. */
+    .wall-item[data-o="0"] { opacity: 1; pointer-events: auto; }
+    @media (min-width: 768px) {
+        .wall-item[data-o="1"] { opacity: 1; pointer-events: auto; }
+    }
+    @media (min-width: 1024px) {
+        .wall-item[data-o="2"] { opacity: 1; pointer-events: auto; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .wall-track { transition: transform 900ms cubic-bezier(0.65, 0, 0.35, 1); }
+        .wall-item { transition: opacity 600ms ease, width 900ms cubic-bezier(0.65, 0, 0.35, 1); }
+        .wall.is-jumping .wall-track,
+        .wall.is-jumping .wall-item { transition: none; }
+    }
+    .hang-frame {
+        position: relative;
+        aspect-ratio: var(--ratio);
+        background: var(--color-mat);
+    }
+}
 
 @keyframes fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
 }
 
-.fade-in {
-    animation: fade-in 200ms ease-out both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .fade-in { animation: none; }
-}
-
-
-/* Home page: the document scrolls; blocks snap on large screens only. Proximity, never
-   mandatory, so a block taller than the screen stays fully readable. */
-:root {
-    --header-h: 4.8125rem;
-}
-
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-    html:has(.home-snap) {
-        scroll-snap-type: y proximity;
-    }
-    .home-snap .snap-block {
-        scroll-snap-align: start;
-    }
-    /* The header scrolls away, so the first block snaps to the very top of the page. */
-    .home-snap .snap-first {
-        scroll-margin-top: var(--header-h);
+/* The site's one orchestrated motion: the home wall fades in from left to right. */
+@media (prefers-reduced-motion: no-preference) {
+    .wall-enter {
+        animation: fade-in 400ms ease-out both;
+        animation-delay: calc(var(--i, 0) * 60ms);
     }
 }
+

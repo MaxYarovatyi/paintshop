@@ -17,5 +17,5 @@ export default function PortraitPlaceholder({ imagePath }: { imagePath?: string 
       </div>
     );
   }
-  return <div aria-hidden className={`aspect-[4/5] bg-placeholder ${size}`} />;
+  return <div aria-hidden className={`aspect-[4/5] bg-mat ${size}`} />;
 }

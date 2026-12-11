@@ -72,7 +72,7 @@ export default function Lightbox({
       <button
         onClick={onClose}
         aria-label="Close"
-        className="absolute top-6 right-6 text-canvas text-sm uppercase tracking-wide"
+        className="absolute top-4 right-4 inline-flex min-h-11 items-center px-2 text-canvas focus-visible:outline-canvas"
       >
         Close
       </button>
@@ -85,7 +85,7 @@ export default function Lightbox({
               goPrev();
             }}
             aria-label="Previous image"
-            className="absolute left-4 md:left-8 text-canvas text-2xl px-3 py-2"
+            className="absolute left-4 md:left-8 min-h-11 min-w-11 text-canvas text-2xl px-3 py-2 focus-visible:outline-canvas"
           >
             ‹
           </button>
@@ -95,7 +95,7 @@ export default function Lightbox({
               goNext();
             }}
             aria-label="Next image"
-            className="absolute right-4 md:right-8 text-canvas text-2xl px-3 py-2"
+            className="absolute right-4 md:right-8 min-h-11 min-w-11 text-canvas text-2xl px-3 py-2 focus-visible:outline-canvas"
           >
             ›
           </button>
