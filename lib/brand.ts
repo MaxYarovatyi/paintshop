@@ -1,7 +1,7 @@
 // Single source for the shop's public identity and the copy outside the home page.
 // Copy keys are null until final text exists; the related block is not rendered while null.
 export const SHOP_NAME = "Asi Things";
-export const ARTIST_NAME = "Artist";
+export const ARTIST_NAME = "Asya Baliuk";
 
 export const CONTACT_EMAIL = "asi.things.art@gmail.com";
 /** Full https://t.me/... link. Null hides the link everywhere. */
