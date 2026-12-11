@@ -5,12 +5,12 @@ import FeaturedCarousel from "@/components/home/FeaturedCarousel";
 import LinesBlock from "@/components/home/LinesBlock";
 import SeriesBlock from "@/components/home/SeriesBlock";
 import PageContainer from "@/components/layout/PageContainer";
-import { ARTIST_NAME, SHOP_NAME, TAGLINE } from "@/lib/brand";
+import { ARTIST_NAME, META_HOME_DESCRIPTION, SHOP_NAME, TAGLINE } from "@/lib/brand";
 import { getLiveSeries, getPublicPaintings } from "@/lib/supabase/publicQueries";
 
 export const metadata: Metadata = {
   title: { absolute: SHOP_NAME },
-  description: TAGLINE,
+  description: META_HOME_DESCRIPTION ?? TAGLINE,
 };
 
 export default async function HomePage() {

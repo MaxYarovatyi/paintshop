@@ -3,11 +3,12 @@ import PaintingGrid from "@/components/gallery/PaintingGrid";
 import PageContainer from "@/components/layout/PageContainer";
 import { getPublicPaintings } from "@/lib/supabase/publicQueries";
 import { Suspense } from "react";
+import { META_GALLERY_DESCRIPTION } from "@/lib/brand";
 
 
 export const metadata = {
   title: "Gallery — All Paintings",
-  description: "Browse original abstract and postmodernist paintings available for purchase, shipping worldwide from Ukraine.",
+  description: META_GALLERY_DESCRIPTION ?? undefined,
 };
 
 type GalleryParams = Promise<{ tag?: string; available?: string }>;

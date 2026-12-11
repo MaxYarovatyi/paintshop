@@ -1,11 +1,25 @@
-// Single source for the shop's public identity. Placeholders until the name is decided.
+// Single source for the shop's public identity and the copy outside the home page.
+// Copy keys are null until final text exists; the related block is not rendered while null.
 export const SHOP_NAME = "Asi Things";
 export const ARTIST_NAME = "Artist";
 
-// Contact placeholders. Replace with the real details before launch.
 export const CONTACT_EMAIL = "asi.things.art@gmail.com";
-export const CONTACT_TELEGRAM_URL = "https://t.me/example";
-export const CONTACT_WHATSAPP_URL = "https://wa.me/10000000000";
+/** Full https://t.me/... link. Null hides the link everywhere. */
+export const CONTACT_TELEGRAM_URL: string | null = null;
+/** Full https://wa.me/... link. Null hides the link everywhere. */
+export const CONTACT_WHATSAPP_URL: string | null = null;
 
 export const TAGLINE = "Original paintings, shipped worldwide from Ukraine.";
+export const SHIPPING_LINE = "Shipping to Ukraine, Europe, USA";
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://paintshop-seven.vercel.app";
+
+export const GALLERY_EMPTY_AVAILABLE: string | null = null;
+
+export const CONTACT_INTRO: string | null =
+  "For questions about a specific painting, use the inquiry form on its page. It lets you pick the contact method that works best for you, and we will follow up there directly.";
+export const CONTACT_DESIGNERS: string | null =
+  "For work that is not tied to a painting, write to us directly.";
+
+export const META_HOME_DESCRIPTION: string | null = TAGLINE;
+export const META_GALLERY_DESCRIPTION: string | null =
+  "Browse original abstract and postmodernist paintings available for purchase, shipping worldwide from Ukraine.";

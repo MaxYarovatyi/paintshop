@@ -1,6 +1,8 @@
 import PageContainer from "@/components/layout/PageContainer";
 import {
+  CONTACT_DESIGNERS,
   CONTACT_EMAIL,
+  CONTACT_INTRO,
   CONTACT_TELEGRAM_URL,
   CONTACT_WHATSAPP_URL,
 } from "@/lib/brand";
@@ -17,11 +19,7 @@ export default function ContactPage() {
     <PageContainer className="py-12 md:py-16">
       <div className="max-w-xl">
         <h1 className="font-serif text-3xl mb-6 text-ink">Contact</h1>
-        <p className="text-ink-muted leading-relaxed mb-8">
-          For questions about a specific painting, use the inquiry form on its page. It lets
-          you pick the contact method that works best for you, and we will follow up there
-          directly.
-        </p>
+        {CONTACT_INTRO && <p className="text-ink-muted leading-relaxed mb-8">{CONTACT_INTRO}</p>}
 
         <h2
           id="designers"
@@ -29,9 +27,7 @@ export default function ContactPage() {
         >
           Commissions, murals and other projects
         </h2>
-        <p className="text-ink-muted leading-relaxed mb-4">
-          For work that is not tied to a painting, write to us directly.
-        </p>
+        {CONTACT_DESIGNERS && <p className="text-ink-muted leading-relaxed mb-4">{CONTACT_DESIGNERS}</p>}
         <ul className="space-y-2 text-ink-muted">
           <li>
             Email:{" "}
@@ -39,18 +35,22 @@ export default function ContactPage() {
               {CONTACT_EMAIL}
             </a>
           </li>
-          <li>
-            Telegram:{" "}
-            <a href={CONTACT_TELEGRAM_URL} className={linkClass} rel="noopener noreferrer">
-              Open a chat
-            </a>
-          </li>
-          <li>
-            WhatsApp:{" "}
-            <a href={CONTACT_WHATSAPP_URL} className={linkClass} rel="noopener noreferrer">
-              Open a chat
-            </a>
-          </li>
+          {CONTACT_TELEGRAM_URL && (
+            <li>
+              Telegram:{" "}
+              <a href={CONTACT_TELEGRAM_URL} className={linkClass} rel="noopener noreferrer">
+                Open a chat
+              </a>
+            </li>
+          )}
+          {CONTACT_WHATSAPP_URL && (
+            <li>
+              WhatsApp:{" "}
+              <a href={CONTACT_WHATSAPP_URL} className={linkClass} rel="noopener noreferrer">
+                Open a chat
+              </a>
+            </li>
+          )}
         </ul>
       </div>
     </PageContainer>

@@ -1,58 +1,30 @@
 // Content for the home page, editable without touching components.
-// Texts marked PLACEHOLDER are not final copy.
+// Copy keys are null until final text exists; the related block is not rendered while null.
+
+export const HOME_INTRO: string | null = null;
+
+export const DESIGNERS_HEADING: string | null = null;
+export const DESIGNERS_LINES: string[] | null = null;
+export const DESIGNERS_CTA: string | null = "Request the lookbook";
+export const DESIGNERS_HREF = "/contact#designers";
+
+export const ABOUT_TEASER: string | null = null;
+/** Storage path of the portrait in the "paintings" bucket. */
+export const ABOUT_PORTRAIT_PATH: string | null = null;
 
 export interface HomeLine {
   key: string;
   title: string;
-  text: string;
+  text: string | null;
   href: string;
   linkLabel: string;
-  /** Storage path in the "paintings" bucket. Null shows a neutral placeholder. */
+  /** Storage path in the "paintings" bucket. */
   imagePath: string | null;
 }
 
+/** What the artist makes. A line is shown only once it has both an image and text. */
 export const HOME_LINES: HomeLine[] = [
-  {
-    key: "paintings",
-    title: "Paintings",
-    text: "PLACEHOLDER: Original works on canvas and paper.",
-    href: "/gallery",
-    linkLabel: "View paintings",
-    imagePath: null,
-  },
-  {
-    key: "objects",
-    title: "Objects",
-    text: "PLACEHOLDER: Small works and objects for living spaces.",
-    href: "/contact",
-    linkLabel: "Ask about objects",
-    imagePath: null,
-  },
-  {
-    key: "murals",
-    title: "Murals and commissions",
-    text: "PLACEHOLDER: Murals and works made for a specific place.",
-    href: "/contact",
-    linkLabel: "Discuss a project",
-    imagePath: null,
-  },
+  { key: "paintings", title: "Paintings", text: null, href: "/gallery", linkLabel: "View paintings", imagePath: null },
+  { key: "objects", title: "Objects", text: null, href: "/contact", linkLabel: "Ask about objects", imagePath: null },
+  { key: "murals", title: "Murals and commissions", text: null, href: "/contact", linkLabel: "Discuss a project", imagePath: null },
 ];
-
-export const HOME_DESIGNERS = {
-  eyebrow: "For designers and venues",
-  heading: "PLACEHOLDER: Works for specific interiors",
-  lines: [
-    "PLACEHOLDER: Works can be made for a specific interior, including murals.",
-    "PLACEHOLDER: Separate terms apply for interior designers.",
-    "PLACEHOLDER: Works can be lent for interior photography, with credit.",
-  ],
-  linkLabel: "Request the lookbook",
-  href: "/contact#designers",
-};
-
-export const HOME_ABOUT = {
-  statement:
-    "PLACEHOLDER: A short statement on the work, written or approved by the artist.",
-  /** Storage path of the portrait. Null shows a neutral placeholder. */
-  portraitPath: null as string | null,
-};
