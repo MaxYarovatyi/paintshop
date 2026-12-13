@@ -1,11 +1,22 @@
 import slug from "limax";
 
+const MAX_LENGTH = 80;
+
+/**
+ * URL slug from a title or a typed web address: Latin, Cyrillic (transliterated) and
+ * accented letters become a-z, everything else becomes single hyphens, and no hyphen is
+ * left at either end. "Who ?" gives "who", "Синя гора" gives "sinya-gora".
+ */
 export function slugify(title: string): string {
-    const cyrillicPattern = /^[\u0400-\u04FF]+$/;
-    title = cyrillicPattern.test(title) ?  slug(title) : title;
-    return title
+  return trimHyphens(
+    trimHyphens(
+      slug(title, { tone: false })
         .toLowerCase()
-        .trim()
-        .replace(/[^\w\s-]/g, "")
-        .replace(/\s+/g, "-");
+        .replace(/[^a-z0-9]+/g, "-"),
+    ).slice(0, MAX_LENGTH),
+  );
+}
+
+function trimHyphens(value: string): string {
+  return value.replace(/^-+|-+$/g, "");
 }

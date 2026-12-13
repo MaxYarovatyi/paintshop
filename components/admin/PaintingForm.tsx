@@ -50,7 +50,13 @@ export default function PaintingForm({
           <input id="pf-slug" name="slug" value={slug}
             onChange={(e) => { setSlug(e.target.value); setSlugTouched(true); }}
             required className={field.input} />
-          <p className={field.hint}>The page will be /paintings/{slug || "…"}</p>
+          <p className={field.hint}>The page will be /paintings/{slugify(slug) || "…"}</p>
+          {painting && slugify(slug) !== painting.slug && (
+            <p role="status" className="mt-1 text-sm text-amber-800">
+              The old address /paintings/{painting.slug} will stop working. Links already shared,
+              for example on Instagram, will lead to a page that does not exist.
+            </p>
+          )}
         </div>
         <div>
           <label htmlFor="pf-description" className={field.label}>Description</label>

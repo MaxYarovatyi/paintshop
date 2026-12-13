@@ -5,7 +5,7 @@ export const ARTIST_NAME = "Asya Baliuk";
 
 export const CONTACT_EMAIL = "asi.things.art@gmail.com";
 /** Full https://t.me/... link. Null hides the link everywhere. */
-export const CONTACT_TELEGRAM_URL: string | null = null;
+export const CONTACT_TELEGRAM_URL: string | null = "https://t.me/low_rep_patty";
 /** Full https://wa.me/... link. Null hides the link everywhere. */
 export const CONTACT_WHATSAPP_URL: string | null = null;
 /** Full https://www.instagram.com/... profile link. Null hides the link everywhere. */

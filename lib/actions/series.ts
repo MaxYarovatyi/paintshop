@@ -46,7 +46,8 @@ async function uploadCover(
 export async function createSeries(formData: FormData) {
   const { supabase } = await requireAdmin();
   const fields = parseSeriesFields(formData);
-  const slug = (((formData.get("slug") as string) || "").trim() || slugify(fields.title));
+  const slug = slugify(((formData.get("slug") as string) || "").trim() || fields.title);
+  if (!slug) throw new Error("Could not generate a web address, please enter one");
   const cover = getCoverFile(formData);
   const cover_image_path = cover ? await uploadCover(supabase, slug, cover) : null;
 
