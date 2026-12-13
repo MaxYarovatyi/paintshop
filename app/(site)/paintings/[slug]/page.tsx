@@ -8,7 +8,7 @@ import InquiryForm from "@/components/inquiry/InquiryForm";
 import PageContainer from "@/components/layout/PageContainer";
 import { getPaintingImageUrl } from "@/lib/utils/imageUrl";
 import ShareButtons from "@/components/painting-detail/ShareButtons";
-import { SITE_URL, SHOP_NAME, ARTIST_NAME, RESERVED_NOTE, SOLD_COMMISSION_LINK } from "@/lib/brand";
+import { SITE_URL, SHOP_NAME, ARTIST_NAME, RESERVED_NOTE, SOLD_COMMISSION_LINK, paintingSummary } from "@/lib/brand";
 
 // Known works are prerendered at build time. Other slugs render on first request and are
 // then cached. At least one param is required, so an empty catalog gets a placeholder
@@ -31,7 +31,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
     description: painting.description || `${painting.title}, ${painting.medium}, ${painting.widthCm}x${painting.heightCm} cm. Original painting shipping from Ukraine`,
     openGraph: {
       title: painting.title,
-      description: painting.description,
+      description: painting.description || paintingSummary(painting),
       images: primaryImage? [{url: getPaintingImageUrl(primaryImage.storagePath)}] : [],
     }
   }
@@ -45,6 +45,7 @@ export default async function PaintingDetailPage({
   const { slug } = await params;
   const painting = await getPublicPaintingBySlug(slug);
   if (!painting) notFound();
+  const shareImage = painting.images.find((i) => i.isPrimary) ?? painting.images[0];
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -110,7 +111,12 @@ const jsonLd = {
           )}
 
           <div className="mt-10">
-            <ShareButtons url={`${SITE_URL}/paintings/${painting.slug}`} title={painting.title} />
+            <ShareButtons
+              url={`${SITE_URL}/paintings/${painting.slug}`}
+              title={painting.title}
+              imageUrl={shareImage ? getPaintingImageUrl(shareImage.storagePath) : undefined}
+              description={painting.description || paintingSummary(painting)}
+            />
           </div>
         </div>
       </div>

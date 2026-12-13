@@ -51,6 +51,15 @@ export const FORM_PREPARING = "Preparing the form…";
 /** Inquiry forms: shown when the anti-spam check fails. The contact email follows as a link. */
 export const FORM_VERIFICATION_FAILED = "Verification did not load. Reload the page, or write to us at";
 
+/**
+ * og:description and the Pinterest description of a work without its own description:
+ * "{title}, {medium}, {W}×{H} cm. Original painting by {ARTIST_NAME}."
+ */
+export function paintingSummary(p: { title: string; medium: string | null; widthCm: number; heightCm: number }): string {
+  const parts = [p.title, p.medium?.trim(), `${p.widthCm}×${p.heightCm} cm`].filter(Boolean);
+  return `${parts.join(", ")}. Original painting by ${ARTIST_NAME}.`;
+}
+
 export const META_HOME_DESCRIPTION: string | null = TAGLINE;
 export const META_GALLERY_DESCRIPTION: string | null =
   "Browse original abstract and postmodernist paintings available for purchase, shipping worldwide from Ukraine.";
