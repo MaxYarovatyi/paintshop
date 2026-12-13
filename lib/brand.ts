@@ -31,6 +31,12 @@ export const INQUIRY_TOPIC_LABELS = {
 /** Line under the general inquiry form. The contact email follows as a link. */
 export const CONTACT_EMAIL_ALTERNATIVE = "You can also write to us at";
 
+/** Reserved work page: line above the waitlist form, and the form's button. */
+export const RESERVED_NOTE = "This work is reserved.";
+export const WAITLIST_BUTTON = "Tell me if this work becomes available";
+/** Sold work page: link to the contact form with the commission topic preselected. */
+export const SOLD_COMMISSION_LINK = "Ask about a similar commission";
+
 /** Inquiry forms: shown under the button while the anti-spam check loads. */
 export const FORM_PREPARING = "Preparing the form…";
 /** Inquiry forms: shown when the anti-spam check fails. The contact email follows as a link. */

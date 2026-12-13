@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { submitInquiry } from "@/lib/actions/inquiries";
 import { useRouter } from "next/navigation";
+import { WAITLIST_BUTTON } from "@/lib/brand";
 import { CONTACT_CHANNELS } from "@/lib/inquiries/types";
 import { COUNTRIES } from "@/lib/inquiries/countries";
 import { resolveContactMode } from "@/lib/inquiries/validation";
@@ -11,16 +12,19 @@ import ContactFields from "./ContactFields";
 import { FormGuardNote, useFormGuard } from "./useFormGuard";
 
 /**
- * purchase: about a listed work (message optional).
+ * purchase: about an available work (message optional).
+ * waitlist: compact form on a reserved work, contact details only.
  * general: commissions and questions with a topic and a required message, no work.
  */
 export type InquiryFormVariant =
   | { kind: "purchase"; productId: string }
+  | { kind: "waitlist"; productId: string }
   | { kind: "general"; defaultTopic?: InquiryTopic; defaultMessage?: string };
 
 export default function InquiryForm({ variant }: { variant: InquiryFormVariant }) {
   const router = useRouter();
   const isGeneral = variant.kind === "general";
+  const isWaitlist = variant.kind === "waitlist";
   const [topic, setTopic] = useState<InquiryTopic | "">(
     variant.kind === "general" ? (variant.defaultTopic ?? "") : "",
   );
@@ -73,9 +77,9 @@ export default function InquiryForm({ variant }: { variant: InquiryFormVariant }
     setError(null);
 
     const parsed = inquirySchema.safeParse({
-      ...(variant.kind === "purchase"
-        ? { kind: "purchase", productId: variant.productId }
-        : { kind: "general", topic: topic || undefined }),
+      ...(variant.kind === "general"
+        ? { kind: "general", topic: topic || undefined }
+        : { kind: variant.kind, productId: variant.productId }),
       name,
       channel,
       contact: composeContact(),
@@ -159,10 +163,14 @@ export default function InquiryForm({ variant }: { variant: InquiryFormVariant }
         error={contactError}
       />
 
-      <textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder={isGeneral ? "Your message" : "Message (optional)"} aria-label={isGeneral ? "Your message" : "Message (optional)"}
-        rows={isGeneral ? 5 : 3} maxLength={MAX_MESSAGE} required={isGeneral}
-        className="w-full border-b border-canvas-border bg-transparent py-2 text-base placeholder:text-ink-muted focus:border-ink" />
-      {messageError && <p className="text-caption text-red-700 -mt-2">{messageError}</p>}
+      {!isWaitlist && (
+        <>
+          <textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder={isGeneral ? "Your message" : "Message (optional)"} aria-label={isGeneral ? "Your message" : "Message (optional)"}
+            rows={isGeneral ? 5 : 3} maxLength={MAX_MESSAGE} required={isGeneral}
+            className="w-full border-b border-canvas-border bg-transparent py-2 text-base placeholder:text-ink-muted focus:border-ink" />
+          {messageError && <p className="text-caption text-red-700 -mt-2">{messageError}</p>}
+        </>
+      )}
 
       {/* Honeypot: hidden from people, filled by bots. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
@@ -177,7 +185,7 @@ export default function InquiryForm({ variant }: { variant: InquiryFormVariant }
 
       <button type="submit" disabled={isPending || !guard.ready}
         className="w-full min-h-11 bg-ink text-canvas py-3 font-medium disabled:opacity-40 disabled:cursor-not-allowed">
-        {isPending ? "Sending…" : "Send inquiry"}
+        {isPending ? "Sending…" : isWaitlist ? WAITLIST_BUTTON : "Send inquiry"}
       </button>
       <FormGuardNote preparing={guard.preparing} failed={guard.failed} />
     </form>

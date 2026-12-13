@@ -7,7 +7,8 @@ import { formatSource } from "@/lib/attribution/attribution";
 import { contactLink } from "@/lib/inquiries/contactLink";
 import { primaryImage } from "@/lib/hang";
 import { getPaintingImageUrl } from "@/lib/utils/imageUrl";
-import type { Inquiry } from "@/lib/types/inquiry";
+import { INQUIRY_TYPES, type Inquiry, type InquiryType } from "@/lib/types/inquiry";
+import { splitTopicMessage } from "@/lib/inquiries/topics";
 
 const CLOSED = new Set(["closed_won", "closed_lost"]);
 const VIEWS = [
@@ -23,6 +24,20 @@ const CHANNEL_LABEL: Record<string, string> = {
   telegram: "Telegram",
   instagram: "Instagram",
 };
+
+const TYPE_LABEL: Record<InquiryType, string> = {
+  purchase: "Purchase",
+  waitlist: "Waitlist",
+  commission: "Commission",
+  general: "General",
+};
+
+/** Topic and visitor text of an inquiry. Only general and commission inquiries carry a topic line. */
+function topicAndMessage(inq: Inquiry): { topic: string | null; message: string | null } {
+  if (inq.type !== "general" && inq.type !== "commission") return { topic: null, message: inq.message };
+  const { topic, body } = splitTopicMessage(inq.message);
+  return { topic, message: body };
+}
 
 function sourceTitle(inq: Inquiry): string | undefined {
   const u = inq.utm;
@@ -46,22 +61,28 @@ function ago(iso: string): string {
 export default async function InquiriesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ source?: string | string[]; view?: string | string[] }>;
+  searchParams: Promise<{ source?: string | string[]; view?: string | string[]; type?: string | string[] }>;
 }) {
-  const { source, view } = await searchParams;
+  const { source, view, type } = await searchParams;
   const activeSource = typeof source === "string" ? source : "";
+  const activeType = INQUIRY_TYPES.find((t) => t === type) ?? "";
   const activeView = VIEWS.find((v) => v.key === view) ?? VIEWS[0];
 
   const [all, paintings] = await Promise.all([getInquiries(), getPaintings()]);
   const thumbs = new Map(paintings.map((p) => [p.id, primaryImage(p)?.storagePath ?? null]));
   const sources = Array.from(new Set(all.map((i) => i.source))).sort();
-  const bySource = activeSource ? all.filter((i) => i.source === activeSource) : all;
-  const inquiries = bySource.filter(activeView.match);
+  const types = INQUIRY_TYPES.filter((t) => all.some((i) => i.type === t));
+  // Status counts follow the source and type filters.
+  const filtered = all.filter(
+    (i) => (!activeSource || i.source === activeSource) && (!activeType || i.type === activeType),
+  );
+  const inquiries = filtered.filter(activeView.match);
 
-  const href = (v: string, s: string) => {
+  const href = (v: string, s: string, t: string = activeType) => {
     const q = new URLSearchParams();
     if (v !== "open") q.set("view", v);
     if (s) q.set("source", s);
+    if (t) q.set("type", t);
     const qs = q.toString();
     return qs ? `/admin/inquiries?${qs}` : "/admin/inquiries";
   };
@@ -79,10 +100,19 @@ export default async function InquiriesPage({
           {VIEWS.map((v) => (
             <Link key={v.key} href={href(v.key, activeSource)} aria-current={v === activeView ? "page" : undefined} className={tab(v === activeView)}>
               {v.label}
-              <span className={v === activeView ? "text-canvas/70" : "text-ink-muted"}>{bySource.filter(v.match).length}</span>
+              <span className={v === activeView ? "text-canvas/70" : "text-ink-muted"}>{filtered.filter(v.match).length}</span>
             </Link>
           ))}
         </nav>
+        {types.length > 1 && (
+          <nav aria-label="Filter by type" className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-ink-muted">Type:</span>
+            <Link href={href(activeView.key, activeSource, "")} className={tab(!activeType)}>Any</Link>
+            {types.map((t) => (
+              <Link key={t} href={href(activeView.key, activeSource, t)} className={tab(activeType === t)}>{TYPE_LABEL[t]}</Link>
+            ))}
+          </nav>
+        )}
         {sources.length > 1 && (
           <nav aria-label="Filter by source" className="flex flex-wrap items-center gap-2 text-sm">
             <span className="text-ink-muted">Source:</span>
@@ -103,6 +133,7 @@ export default async function InquiriesPage({
             const thumb = inq.paintingId ? thumbs.get(inq.paintingId) : null;
             const isNew = inq.status === "new";
             const title = sourceTitle(inq);
+            const { topic, message } = topicAndMessage(inq);
             return (
               <li key={inq.id} className={`${card} p-4 ${isNew ? "border-l-4 border-l-amber-500" : ""}`}>
                 <div className="flex flex-wrap items-start gap-4">
@@ -114,6 +145,7 @@ export default async function InquiriesPage({
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium text-ink">{inq.buyerName}</span>
                       {isNew && <Pill tone="warn">New</Pill>}
+                      <Pill>{TYPE_LABEL[inq.type]}</Pill>
                       <span className="text-sm text-ink-muted">
                         {inq.buyerCountry} · {ago(inq.createdAt)}
                       </span>
@@ -124,8 +156,10 @@ export default async function InquiriesPage({
                         <Link href={`/admin/paintings/${inq.paintingId}/edit`} className="text-ink underline underline-offset-2">
                           {inq.painting.title}
                         </Link>
-                      ) : (
+                      ) : inq.paintingId ? (
                         <span>a deleted painting</span>
+                      ) : (
+                        <span className="text-ink">{topic ?? TYPE_LABEL[inq.type].toLowerCase()}</span>
                       )}
                     </p>
 
@@ -140,8 +174,8 @@ export default async function InquiriesPage({
                       )}
                     </div>
 
-                    {inq.message && (
-                      <p className="mt-3 whitespace-pre-line rounded-md bg-canvas-muted px-3 py-2 text-sm text-ink">{inq.message}</p>
+                    {message && (
+                      <p className="mt-3 whitespace-pre-line rounded-md bg-canvas-muted px-3 py-2 text-sm text-ink">{message}</p>
                     )}
 
                     <p className="mt-2 text-xs text-ink-muted">

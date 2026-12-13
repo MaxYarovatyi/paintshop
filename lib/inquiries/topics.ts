@@ -26,3 +26,12 @@ export const TOPIC_PREFIX = "Topic: ";
 export function composeTopicMessage(topic: InquiryTopic, message: string): string {
   return `${TOPIC_PREFIX}${topicLabel(topic)}\n\n${message}`;
 }
+
+/** Splits a stored general message back into its topic label and the visitor's text. */
+export function splitTopicMessage(message: string | null): { topic: string | null; body: string | null } {
+  if (!message?.startsWith(TOPIC_PREFIX)) return { topic: null, body: message };
+  const end = message.indexOf("\n");
+  const topic = (end === -1 ? message : message.slice(0, end)).slice(TOPIC_PREFIX.length).trim();
+  const body = end === -1 ? "" : message.slice(end).trim();
+  return { topic: topic || null, body: body || null };
+}

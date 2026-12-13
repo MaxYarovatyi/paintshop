@@ -40,12 +40,19 @@ const requiredMessage = z
 
 /**
  * Shared by the forms (field errors) and the server action (authority).
- * purchase: about a listed work. general: commissions and questions, no work.
+ * purchase: about an available work. waitlist: to hear if a reserved work becomes available.
+ * general: commissions and questions, no work.
  */
 export const inquirySchema = z
   .discriminatedUnion("kind", [
     z.object({
       kind: z.literal("purchase"),
+      productId: z.uuid({ error: "This work could not be found." }),
+      ...contactShape,
+      message: optionalMessage,
+    }),
+    z.object({
+      kind: z.literal("waitlist"),
       productId: z.uuid({ error: "This work could not be found." }),
       ...contactShape,
       message: optionalMessage,

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicPaintingBySlug, getPublicPaintings } from "@/lib/supabase/publicQueries";
 import ImageViewer from "@/components/painting-detail/ImageViewer";
@@ -7,7 +8,7 @@ import InquiryForm from "@/components/inquiry/InquiryForm";
 import PageContainer from "@/components/layout/PageContainer";
 import { getPaintingImageUrl } from "@/lib/utils/imageUrl";
 import ShareButtons from "@/components/painting-detail/ShareButtons";
-import { SITE_URL, SHOP_NAME, ARTIST_NAME } from "@/lib/brand";
+import { SITE_URL, SHOP_NAME, ARTIST_NAME, RESERVED_NOTE, SOLD_COMMISSION_LINK } from "@/lib/brand";
 
 // Known works are prerendered at build time. Other slugs render on first request and are
 // then cached. At least one param is required, so an empty catalog gets a placeholder
@@ -92,8 +93,19 @@ const jsonLd = {
             </section>
           )}
           {painting.status === "reserved" && (
-            <p className="mt-10 max-w-[60ch] text-ink">
-              This work is reserved. Contact us if you would like to be informed should it become available again.
+            <section aria-labelledby="waitlist" className="mt-10 max-w-[60ch]">
+              <p id="waitlist" className="mb-4 text-ink">{RESERVED_NOTE}</p>
+              <InquiryForm variant={{ kind: "waitlist", productId: painting.id }} />
+            </section>
+          )}
+          {painting.status === "sold" && (
+            <p className="mt-10 text-ink">
+              <Link
+                href={`/contact?topic=commission&ref=${encodeURIComponent(painting.slug)}`}
+                className="inline-flex min-h-11 items-center underline underline-offset-4"
+              >
+                {SOLD_COMMISSION_LINK}
+              </Link>
             </p>
           )}
 

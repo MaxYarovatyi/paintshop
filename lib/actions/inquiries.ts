@@ -64,31 +64,24 @@ export async function submitInquiry(input: unknown): Promise<SubmitResult> {
         }
 
         // 6. What the inquiry is about. Decided here, never by the browser.
-        let row: { product_id: string | null; type: "purchase" | "commission" | "general"; message: string | null };
+        let row: { product_id: string | null; type: "purchase" | "waitlist" | "commission" | "general"; message: string | null };
         let heading: string;
-        if (data.kind === "purchase") {
-            // Never trust title, slug or availability sent by the browser. This client
-            // bypasses RLS, so visibility is checked here: sold, reserved, draft and works
-            // in a "coming" series are refused.
-            const { data: product } = await supabase
-                .from("products")
-                .select("id, title, status, series:series_id(status)")
-                .eq("id", data.productId)
-                .maybeSingle();
-            const series = product?.series as { status: string } | { status: string }[] | null | undefined;
-            const seriesStatus = Array.isArray(series) ? series[0]?.status : series?.status;
-            if (!product || product.status !== "available" || seriesStatus === "coming") {
-                return { ok: false, error: "This work is not available for inquiries." };
-            }
-            row = { product_id: product.id, type: "purchase", message: data.message || null };
-            heading = `<b>New inquiry</b>\n"${escapeHtml(product.title)}"`;
-        } else {
+        if (data.kind === "general") {
             row = {
                 product_id: null,
                 type: topicType(data.topic),
                 message: composeTopicMessage(data.topic, data.message),
             };
             heading = `<b>New inquiry — ${escapeHtml(topicLabel(data.topic))}</b>`;
+        } else {
+            // purchase needs an available work, waitlist a reserved one.
+            const required = data.kind === "purchase" ? "available" : "reserved";
+            const product = await findInquirableProduct(supabase, data.productId, required);
+            if (!product) return { ok: false, error: "This work is not available for inquiries." };
+            row = { product_id: product.id, type: data.kind, message: data.message || null };
+            heading = data.kind === "purchase"
+                ? `<b>New inquiry</b>\n"${escapeHtml(product.title)}"`
+                : `<b>New waitlist request</b>\n"${escapeHtml(product.title)}"`;
         }
 
         // Read from the server-set cookie and headers only, never from the form.
@@ -119,6 +112,27 @@ export async function submitInquiry(input: unknown): Promise<SubmitResult> {
         console.error("submitInquiry error:", err instanceof Error ? err.message : err);
         return { ok: false, error: GENERIC_ERROR };
     }
+}
+
+/**
+ * The work an inquiry may refer to, or null. Never trust title, slug or status sent by the
+ * browser. The admin client bypasses RLS, so visibility is checked here: drafts, works in a
+ * "coming" series and works not in the required status are refused.
+ */
+async function findInquirableProduct(
+    supabase: ReturnType<typeof createAdminClient>,
+    productId: string,
+    requiredStatus: "available" | "reserved",
+): Promise<{ id: string; title: string } | null> {
+    const { data: product } = await supabase
+        .from("products")
+        .select("id, title, status, series:series_id(status)")
+        .eq("id", productId)
+        .maybeSingle();
+    const series = product?.series as { status: string } | { status: string }[] | null | undefined;
+    const seriesStatus = Array.isArray(series) ? series[0]?.status : series?.status;
+    if (!product || product.status !== requiredStatus || seriesStatus === "coming") return null;
+    return { id: product.id, title: product.title };
 }
 
 /** heading is trusted HTML built by the caller; every other value is escaped here. */

@@ -1,7 +1,7 @@
 import { createClient } from "./server";
 import type { Painting } from "../types/painting";
 import { mapPainting, mapSeries, type PaintingRow, type SeriesRow } from "./mappers";
-import type { Inquiry, InquiryUtm } from "../types/inquiry";
+import { INQUIRY_TYPES, type Inquiry, type InquiryType, type InquiryUtm } from "../types/inquiry";
 import type { Series } from "../types/series";
 
 interface InquiryRow {
@@ -12,6 +12,7 @@ interface InquiryRow {
   buyer_contact: string;
   message: string | null;
   status: string;
+  type: string;
   preferred_channel: string;
   created_at: string;
   products: { title: string; slug: string } | null;
@@ -52,6 +53,7 @@ function mapInquiry(row: InquiryRow) {
     buyerCountry: row.buyer_country,
     message: row.message,
     status: row.status as Inquiry["status"],
+    type: (INQUIRY_TYPES as readonly string[]).includes(row.type) ? (row.type as InquiryType) : "general",
     preferredChannel: row.preferred_channel,
     createdAt: row.created_at,
     painting: row.products ?? undefined,
