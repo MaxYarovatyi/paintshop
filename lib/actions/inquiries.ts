@@ -13,6 +13,7 @@ import { inquirySchema, fieldErrors } from "../inquiries/schema";
 import { SITE_URL } from "../brand";
 import { getInquiryAttribution } from "../attribution/server";
 import { formatSource } from "../attribution/attribution";
+import { composeTopicMessage, topicLabel, topicType } from "../inquiries/topics";
 
 const statusSchema = z.enum(INQUIRY_STATUSES);
 
@@ -44,11 +45,12 @@ export async function submitInquiry(input: unknown): Promise<SubmitResult> {
         if (!parsed.success) {
             return { ok: false, error: "Please check your details and try again.", fields: fieldErrors(parsed.error) };
         }
-        const { productId, name, channel, contact, country, message } = parsed.data;
+        const data = parsed.data;
+        const { name, channel, contact, country } = data;
 
         const supabase = createAdminClient();
 
-        // 5. Rate limit: at most 3 inquiries per hashed IP per hour.
+        // 5. Rate limit: at most 3 inquiries per hashed IP per hour, across all kinds.
         const ipHash = hashIp(ip);
         if (ipHash) {
             const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
@@ -61,30 +63,42 @@ export async function submitInquiry(input: unknown): Promise<SubmitResult> {
             if ((count ?? 0) >= MAX_PER_HOUR) return { ok: false, error: GENERIC_ERROR };
         }
 
-        // Never trust title, slug or availability sent by the browser. This client
-        // bypasses RLS, so visibility is checked here: sold, reserved and works in a
-        // "coming" series are refused.
-        const { data: product } = await supabase
-            .from("products")
-            .select("id, title, status, series:series_id(status)")
-            .eq("id", productId)
-            .maybeSingle();
-        const series = product?.series as { status: string } | { status: string }[] | null | undefined;
-        const seriesStatus = Array.isArray(series) ? series[0]?.status : series?.status;
-        if (!product || product.status !== "available" || seriesStatus === "coming") {
-            return { ok: false, error: "This work is not available for inquiries." };
+        // 6. What the inquiry is about. Decided here, never by the browser.
+        let row: { product_id: string | null; type: "purchase" | "commission" | "general"; message: string | null };
+        let heading: string;
+        if (data.kind === "purchase") {
+            // Never trust title, slug or availability sent by the browser. This client
+            // bypasses RLS, so visibility is checked here: sold, reserved, draft and works
+            // in a "coming" series are refused.
+            const { data: product } = await supabase
+                .from("products")
+                .select("id, title, status, series:series_id(status)")
+                .eq("id", data.productId)
+                .maybeSingle();
+            const series = product?.series as { status: string } | { status: string }[] | null | undefined;
+            const seriesStatus = Array.isArray(series) ? series[0]?.status : series?.status;
+            if (!product || product.status !== "available" || seriesStatus === "coming") {
+                return { ok: false, error: "This work is not available for inquiries." };
+            }
+            row = { product_id: product.id, type: "purchase", message: data.message || null };
+            heading = `<b>New inquiry</b>\n"${escapeHtml(product.title)}"`;
+        } else {
+            row = {
+                product_id: null,
+                type: topicType(data.topic),
+                message: composeTopicMessage(data.topic, data.message),
+            };
+            heading = `<b>New inquiry — ${escapeHtml(topicLabel(data.topic))}</b>`;
         }
 
         // Read from the server-set cookie and headers only, never from the form.
         const attribution = await getInquiryAttribution();
 
         const { error } = await supabase.from("inquiries").insert({
-            product_id: product.id,
-            type: "purchase",
+            ...row,
             buyer_name: name,
             buyer_contact: contact,
             buyer_country: country,
-            message: message || null,
             status: "new",
             preferred_channel: channel,
             ip_hash: ipHash,
@@ -96,7 +110,8 @@ export async function submitInquiry(input: unknown): Promise<SubmitResult> {
         if (error) throw new Error(error.message);
 
         await notifyNewInquiry({
-            title: product.title, name, contact, country, channel, message,
+            heading, name, contact, country, channel,
+            message: data.message || undefined,
             source: formatSource(attribution.source, attribution.medium),
         });
         return { ok: true };
@@ -106,14 +121,15 @@ export async function submitInquiry(input: unknown): Promise<SubmitResult> {
     }
 }
 
+/** heading is trusted HTML built by the caller; every other value is escaped here. */
 async function notifyNewInquiry(i: {
-    title: string; name: string; contact: string; country: string; channel: string; message?: string;
+    heading: string; name: string; contact: string; country: string; channel: string; message?: string;
     source: string;
 }) {
-    const { title, name, contact, country, channel, message, source } = i;
+    const { heading, name, contact, country, channel, message, source } = i;
     const channelLabel = CONTACT_CHANNELS.find((c) => c.name === channel)?.label ?? channel;
     await sendTelegramNotification(
-        `<b>New inquiry</b>\n"${escapeHtml(title)}"\n\n` +
+        `${heading}\n\n` +
         `Name: ${escapeHtml(name)}\n` +
         `Contact: ${escapeHtml(contact)}\n` +
         `Country: ${escapeHtml(country)}\n` +

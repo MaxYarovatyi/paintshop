@@ -20,8 +20,16 @@ export const GALLERY_EMPTY_AVAILABLE: string | null = null;
 
 export const CONTACT_INTRO: string | null =
   "For questions about a specific painting, use the inquiry form on its page. It lets you pick the contact method that works best for you, and we will follow up there directly.";
-export const CONTACT_DESIGNERS: string | null =
-  "For work that is not tied to a painting, write to us directly.";
+
+/** Topic labels of the general inquiry form on /contact. Keys are fixed in lib/inquiries/topics.ts. */
+export const INQUIRY_TOPIC_LABELS = {
+  commission: "Commission or mural",
+  objects: "Objects and masks",
+  "music-covers": "Music covers",
+  other: "Other question",
+} as const;
+/** Line under the general inquiry form. The contact email follows as a link. */
+export const CONTACT_EMAIL_ALTERNATIVE = "You can also write to us at";
 
 /** Inquiry forms: shown under the button while the anti-spam check loads. */
 export const FORM_PREPARING = "Preparing the form…";

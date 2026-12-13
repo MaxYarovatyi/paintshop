@@ -6,16 +6,30 @@ import { CONTACT_CHANNELS } from "@/lib/inquiries/types";
 import { COUNTRIES } from "@/lib/inquiries/countries";
 import { resolveContactMode } from "@/lib/inquiries/validation";
 import { inquirySchema, fieldErrors, MAX_MESSAGE } from "@/lib/inquiries/schema";
+import { INQUIRY_TOPICS, topicLabel, type InquiryTopic } from "@/lib/inquiries/topics";
 import ContactFields from "./ContactFields";
 import { FormGuardNote, useFormGuard } from "./useFormGuard";
 
-export default function InquiryForm({ paintingId }: { paintingId: string }) {
+/**
+ * purchase: about a listed work (message optional).
+ * general: commissions and questions with a topic and a required message, no work.
+ */
+export type InquiryFormVariant =
+  | { kind: "purchase"; productId: string }
+  | { kind: "general"; defaultTopic?: InquiryTopic; defaultMessage?: string };
+
+export default function InquiryForm({ variant }: { variant: InquiryFormVariant }) {
   const router = useRouter();
+  const isGeneral = variant.kind === "general";
+  const [topic, setTopic] = useState<InquiryTopic | "">(
+    variant.kind === "general" ? (variant.defaultTopic ?? "") : "",
+  );
+  const [topicError, setTopicError] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [channel, setChannel] = useState<string>(CONTACT_CHANNELS[0].name);
   const [contactValue, setContactValue] = useState("");
   const [countryCode, setCountryCode] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(variant.kind === "general" ? (variant.defaultMessage ?? "") : "");
   const [contactError, setContactError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [messageError, setMessageError] = useState<string | null>(null);
@@ -48,6 +62,7 @@ export default function InquiryForm({ paintingId }: { paintingId: string }) {
 
   function applyFieldErrors(f: Partial<Record<string, string>>) {
     setNameError(f.name ?? null);
+    setTopicError(f.topic ?? null);
     setMessageError(f.message ?? null);
     setContactError(f.country ?? f.contact ?? f.channel ?? null);
   }
@@ -58,7 +73,9 @@ export default function InquiryForm({ paintingId }: { paintingId: string }) {
     setError(null);
 
     const parsed = inquirySchema.safeParse({
-      productId: paintingId,
+      ...(variant.kind === "purchase"
+        ? { kind: "purchase", productId: variant.productId }
+        : { kind: "general", topic: topic || undefined }),
       name,
       channel,
       contact: composeContact(),
@@ -95,6 +112,21 @@ export default function InquiryForm({ paintingId }: { paintingId: string }) {
      <form onSubmit={handleSubmit} className="relative space-y-4">
       {error && <p role="alert" className="text-red-700">{error}</p>}
 
+      {isGeneral && (
+        <div>
+          <label htmlFor="inquiry-topic" className="text-caption text-ink-muted mb-2 block">Topic</label>
+          <select id="inquiry-topic" value={topic} onChange={(e) => { setTopic(e.target.value as InquiryTopic | ""); setTopicError(null); }}
+            required
+            className="w-full min-h-11 border-b border-canvas-border bg-transparent py-2 text-base text-ink focus:border-ink">
+            <option value="" disabled>Choose a topic</option>
+            {INQUIRY_TOPICS.map((t) => (
+              <option key={t.value} value={t.value}>{topicLabel(t.value)}</option>
+            ))}
+          </select>
+          {topicError && <p className="text-caption text-red-700 mt-1">{topicError}</p>}
+        </div>
+      )}
+
       <div>
         <p id="channel-label" className="text-caption text-ink-muted mb-2">Preferred contact method</p>
         <div role="group" aria-labelledby="channel-label" className="flex flex-wrap gap-2">
@@ -127,7 +159,8 @@ export default function InquiryForm({ paintingId }: { paintingId: string }) {
         error={contactError}
       />
 
-      <textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Message (optional)" aria-label="Message (optional)" rows={3} maxLength={MAX_MESSAGE}
+      <textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder={isGeneral ? "Your message" : "Message (optional)"} aria-label={isGeneral ? "Your message" : "Message (optional)"}
+        rows={isGeneral ? 5 : 3} maxLength={MAX_MESSAGE} required={isGeneral}
         className="w-full border-b border-canvas-border bg-transparent py-2 text-base placeholder:text-ink-muted focus:border-ink" />
       {messageError && <p className="text-caption text-red-700 -mt-2">{messageError}</p>}
 

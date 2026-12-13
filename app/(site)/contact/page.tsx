@@ -1,7 +1,8 @@
 import PageContainer from "@/components/layout/PageContainer";
+import InquiryForm from "@/components/inquiry/InquiryForm";
 import {
-  CONTACT_DESIGNERS,
   CONTACT_EMAIL,
+  CONTACT_EMAIL_ALTERNATIVE,
   CONTACT_INTRO,
   CONTACT_TELEGRAM_URL,
   CONTACT_WHATSAPP_URL,
@@ -27,14 +28,17 @@ export default function ContactPage() {
         >
           Commissions, murals and other projects
         </h2>
-        {CONTACT_DESIGNERS && <p className="reading mb-4 text-ink">{CONTACT_DESIGNERS}</p>}
+        <div className="mb-8">
+          <InquiryForm variant={{ kind: "general" }} />
+        </div>
+        <p className="text-ink">
+          {CONTACT_EMAIL_ALTERNATIVE}{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>
+            {CONTACT_EMAIL}
+          </a>
+          .
+        </p>
         <ul className="text-ink">
-          <li>
-            Email:{" "}
-            <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>
-              {CONTACT_EMAIL}
-            </a>
-          </li>
           {CONTACT_TELEGRAM_URL && (
             <li>
               Telegram:{" "}

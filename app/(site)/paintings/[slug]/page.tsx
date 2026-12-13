@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getPublicPaintingBySlug, getPublicPaintings } from "@/lib/supabase/publicQueries";
 import ImageViewer from "@/components/painting-detail/ImageViewer";
 import WallLabel from "@/components/WallLabel";
-import InquiryForm from "@/components/painting-detail/InquiryForm";
+import InquiryForm from "@/components/inquiry/InquiryForm";
 import PageContainer from "@/components/layout/PageContainer";
 import { getPaintingImageUrl } from "@/lib/utils/imageUrl";
 import ShareButtons from "@/components/painting-detail/ShareButtons";
@@ -88,7 +88,7 @@ const jsonLd = {
               <h2 id="inquire" className="mb-4 text-lead font-medium text-ink">
                 Inquire about this work
               </h2>
-              <InquiryForm paintingId={painting.id} />
+              <InquiryForm variant={{ kind: "purchase", productId: painting.id }} />
             </section>
           )}
           {painting.status === "reserved" && (
