@@ -2,6 +2,9 @@ import type { InquiryStatus } from "@/lib/inquiries/status";
 
 export type { InquiryStatus };
 
+export const INQUIRY_TYPES = ["purchase", "waitlist", "commission", "general"] as const;
+export type InquiryType = (typeof INQUIRY_TYPES)[number];
+
 export interface Inquiry
 {
     id: string;
@@ -11,6 +14,7 @@ export interface Inquiry
     buyerCountry: string;
     message: string | null;
     status: InquiryStatus;
+    type: InquiryType;
     createdAt: string; 
     preferredChannel: string;
     painting?: {title: string; slug: string};

@@ -11,11 +11,14 @@ import {
   moveImage,
   updateImageAltText,
 } from "@/lib/actions/paintings";
+import { btn } from "./ui";
 
 export default function ImageManager({ painting }: { painting: Painting }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const [savedAlt, setSavedAlt] = useState<string | null>(null);
 
   const sortedImages = [...painting.images].sort((a, b) => a.sortOrder - b.sortOrder);
 
@@ -31,15 +34,14 @@ export default function ImageManager({ painting }: { painting: Painting }) {
     }
   }
 
-  function handleFilesSelected(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    const list = Array.from(files);
-
+  function upload(list: File[]) {
+    const images = list.filter((f) => f.type.startsWith("image/"));
+    if (images.length === 0) return;
+    setError(null);
     startTransition(async () => {
       try {
         const formData = new FormData();
-        for (const file of list) {
+        for (const file of images) {
           const { width, height } = await measureImage(file);
           formData.append("files", file);
           formData.append("widths", String(width));
@@ -50,73 +52,115 @@ export default function ImageManager({ painting }: { painting: Painting }) {
         setError(err instanceof Error ? err.message : "Upload failed");
       }
     });
+  }
 
-    if (fileInputRef.current) fileInputRef.current.value = "";
+  function run(task: () => Promise<unknown>) {
+    setError(null);
+    startTransition(async () => {
+      try {
+        await task();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "That did not work");
+      }
+    });
   }
 
   return (
     <div>
-      {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
+      {error && <p role="alert" className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
-      <div className="grid grid-cols-3 gap-6 mb-6">
-        {sortedImages.map((img, i) => (
-          <div key={img.id} className="space-y-2">
-            <div className="relative aspect-[4/5] bg-canvas-muted">
-              <Image
-                src={getPaintingImageUrl(img.storagePath)}
-                alt={img.altText || painting.title}
-                fill
-                sizes="200px"
-                className="object-cover"
-              />
-              {img.isPrimary && (
-                <span className="absolute top-2 left-2 bg-ink text-canvas text-xs px-2 py-1">
-                  Primary
+      {/* Upload area: click or drop files. */}
+      <label
+        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => { e.preventDefault(); setDragging(false); upload(Array.from(e.dataTransfer.files)); }}
+        className={`mb-5 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-4 py-6 text-center ${
+          dragging ? "border-ink bg-white" : "border-ink/25 bg-white hover:border-ink"
+        } ${isPending ? "pointer-events-none opacity-60" : ""}`}
+      >
+        <span className="font-medium text-ink">{isPending ? "Working…" : "Upload photos"}</span>
+        <span className="text-xs text-ink-muted">Click to choose, or drop files here. JPG or PNG.</span>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          disabled={isPending}
+          className="sr-only"
+          onChange={(e) => {
+            upload(Array.from(e.target.files ?? []));
+            if (fileInputRef.current) fileInputRef.current.value = "";
+          }}
+        />
+      </label>
+
+      {sortedImages.length === 0 ? (
+        <p className="text-sm text-ink-muted">No photos yet. The first photo you upload becomes the main one.</p>
+      ) : (
+        <ul className={`grid grid-cols-2 gap-4 ${isPending ? "opacity-70" : ""}`}>
+          {sortedImages.map((img, i) => (
+            <li key={img.id} className={`rounded-lg border bg-white p-2 ${img.isPrimary ? "border-ink" : "border-canvas-border"}`}>
+              <div className="relative aspect-square overflow-hidden rounded bg-mat">
+                <Image
+                  src={getPaintingImageUrl(img.storagePath)}
+                  alt={img.altText || painting.title}
+                  fill
+                  sizes="(min-width: 1024px) 200px, 45vw"
+                  className="object-contain"
+                />
+                <span className="absolute left-2 top-2 rounded bg-white/90 px-2 py-0.5 text-xs font-medium text-ink">
+                  {img.isPrimary ? "Main photo" : `#${i + 1}`}
                 </span>
-              )}
-            </div>
+              </div>
 
-            <input
-              type="text"
-              defaultValue={img.altText}
-              placeholder="Alt text"
-              onBlur={(e) => startTransition(() => updateImageAltText(img.id, painting.id, e.target.value))}
-              className="w-full border border-canvas-border px-2 py-1 text-xs"
-            />
+              <label className="mt-2 block text-xs text-ink-muted" htmlFor={`alt-${img.id}`}>
+                Description for screen readers
+              </label>
+              <input
+                id={`alt-${img.id}`}
+                type="text"
+                defaultValue={img.altText}
+                placeholder={painting.title}
+                onBlur={(e) => {
+                  if (e.target.value === img.altText) return;
+                  run(async () => {
+                    await updateImageAltText(img.id, painting.id, e.target.value);
+                    setSavedAlt(img.id);
+                  });
+                }}
+                className="w-full rounded border border-ink/20 px-2 py-1 text-sm"
+              />
+              {savedAlt === img.id && <p className="text-xs text-green-800">Saved</p>}
 
-            <div className="flex items-center gap-3 text-xs">
-              <button
-                onClick={() => startTransition(() => moveImage(painting.id, img.id, "up"))}
-                disabled={i === 0}
-                className="disabled:opacity-30"
-              >
-                ↑
-              </button>
-              <button
-                onClick={() => startTransition(() => moveImage(painting.id, img.id, "down"))}
-                disabled={i === sortedImages.length - 1}
-                className="disabled:opacity-30"
-              >
-                ↓
-              </button>
-              {!img.isPrimary && (
-                <button onClick={() => startTransition(() => setPrimaryImage(img.id, painting.id))} className="underline">
-                  Set primary
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {!img.isPrimary && (
+                  <button type="button" onClick={() => run(() => setPrimaryImage(img.id, painting.id))}
+                    className={`${btn.secondary} ${btn.small}`}>
+                    Make main
+                  </button>
+                )}
+                <button type="button" aria-label="Move earlier" title="Move earlier" disabled={i === 0}
+                  onClick={() => run(() => moveImage(painting.id, img.id, "up"))} className={`${btn.secondary} ${btn.small}`}>
+                  ←
                 </button>
-              )}
-              <button
-                onClick={() => startTransition(() => deletePaintingImage(img.id, img.storagePath, painting.id))}
-                className="text-red-600 underline"
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={handleFilesSelected} disabled={isPending} />
-      {isPending && <p className="text-sm text-ink-muted mt-2">Working…</p>}
+                <button type="button" aria-label="Move later" title="Move later" disabled={i === sortedImages.length - 1}
+                  onClick={() => run(() => moveImage(painting.id, img.id, "down"))} className={`${btn.secondary} ${btn.small}`}>
+                  →
+                </button>
+                <button type="button"
+                  onClick={() => {
+                    if (window.confirm("Delete this photo? This cannot be undone.")) {
+                      run(() => deletePaintingImage(img.id, img.storagePath, painting.id));
+                    }
+                  }}
+                  className={`${btn.danger} ${btn.small}`}>
+                  Delete
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

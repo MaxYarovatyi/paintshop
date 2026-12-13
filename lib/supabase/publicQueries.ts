@@ -7,6 +7,11 @@ import type { Series } from "../types/series";
 /** Tag invalidated by admin actions whenever public catalog data changes. */
 export const CATALOG_TAG = "catalog";
 
+// Drafts are hidden by the database policy for visitors; every query also keeps only the
+// public statuses here, so a policy mistake cannot publish them. Listing the allowed values
+// (rather than excluding "draft") also works before the draft migration has run.
+const PUBLIC_STATUSES = ["available", "reserved", "sold"];
+
 // Errors are thrown, not turned into empty lists: a failed read must never be cached
 // as "no works". Cached data is refreshed at most hourly.
 
@@ -19,6 +24,7 @@ export async function getPublicPaintings(): Promise<Painting[]> {
   const { data, error } = await supabase
     .from("products")
     .select("*, product_images(*)")
+    .in("status", PUBLIC_STATUSES)
     .order("sort_order", { ascending: true });
   if (error) throw new Error(`getPublicPaintings: ${error.message}`);
   return (data as PaintingRow[]).map(mapPainting);
@@ -34,6 +40,7 @@ export async function getPublicPaintingBySlug(slug: string): Promise<Painting | 
     .from("products")
     .select("*, product_images(*)")
     .eq("slug", slug)
+    .in("status", PUBLIC_STATUSES)
     .maybeSingle();
   if (error) throw new Error(`getPublicPaintingBySlug: ${error.message}`);
   return data ? mapPainting(data as PaintingRow) : null;
@@ -62,6 +69,7 @@ export async function getLiveSeries(
     .from("products")
     .select("*, product_images(*)")
     .eq("series_id", seriesRow.id)
+    .in("status", PUBLIC_STATUSES)
     .order("series_position", { ascending: true, nullsFirst: false })
     .order("sort_order", { ascending: true })
     .limit(limit);

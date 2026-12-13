@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 
-const PAINTING_STATUSES = ["available", "reserved", "sold"];
+const PAINTING_STATUSES = ["draft", "available", "reserved", "sold"];
 
 function parsePaintingFields(formData: FormData) {
   const str = (key: string) => ((formData.get(key) as string) || "").trim();
@@ -51,7 +51,7 @@ export async function createPainting(formData: FormData) {
   const fields = parsePaintingFields(formData);
 
   const { data, error } = await supabase.from("products").insert(fields).select("id").single();
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(slugErrorMessage(error));
 
   updateTag("catalog");
   revalidatePath("/admin");
@@ -63,7 +63,7 @@ export async function updatePainting(id: string, formData: FormData) {
   const fields = parsePaintingFields(formData);
 
   const { error } = await supabase.from("products").update(fields).eq("id", id);
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(slugErrorMessage(error));
 
   revalidatePath("/admin");
   revalidatePath(`/admin/paintings/${id}/edit`);
@@ -88,6 +88,13 @@ export async function deletePainting(id: string) {
   updateTag("catalog");
   revalidatePath("/admin");
   redirect("/admin");
+}
+
+/** A readable message when the web address is already taken (unique violation). */
+function slugErrorMessage(error: { code?: string; message: string }): string {
+  return error.code === "23505" && /slug/i.test(error.message)
+    ? "Another painting already uses this web address. Choose a different one."
+    : error.message;
 }
 
 function toDim(v: FormDataEntryValue | undefined): number | null {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
-import { CONTACT_EMAIL, CONTACT_TELEGRAM_URL, CONTACT_WHATSAPP_URL, SHIPPING_LINE, SHOP_NAME } from "@/lib/brand";
+import { CONTACT_EMAIL, CONTACT_LINKS, SHIPPING_LINE, SHOP_NAME } from "@/lib/brand";
 
 const linkClass = "inline-flex min-h-11 items-center text-ink underline-offset-4 hover:underline";
 
@@ -8,11 +8,7 @@ export default async function Footer() {
     "use cache";
     cacheLife("days");
     // A contact link is shown only when its value is set in lib/brand.ts.
-    const contacts = [
-        { label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
-        CONTACT_TELEGRAM_URL && { label: "Telegram", href: CONTACT_TELEGRAM_URL },
-        CONTACT_WHATSAPP_URL && { label: "WhatsApp", href: CONTACT_WHATSAPP_URL },
-    ].filter((c): c is { label: string; href: string } => Boolean(c));
+    const contacts = [{ label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` }, ...CONTACT_LINKS];
 
     return (
         <footer className="mt-24 border-t border-canvas-border">
