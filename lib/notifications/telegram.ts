@@ -14,12 +14,24 @@ export async function sendTelegramNotification(text:string) {
         return;
     }
     try {
-        await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
             method: "POST",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({chat_id: chatId, text, parse_mode: "HTML", link_preview_options: { is_disabled: true }}),
         });
+        if (!res.ok) {
+            // Log Telegram's own description only. The URL holds the bot token, so it is never logged.
+            let description = "";
+            try {
+                const data = (await res.json()) as { description?: unknown };
+                if (typeof data.description === "string") description = data.description;
+            } catch {
+                // Body was not JSON; the status is enough.
+            }
+            console.error(`Telegram notification failed: ${res.status}${description ? ` ${description}` : ""}`);
+        }
     } catch (err) {
-        console.error("Telegram notification failed:", err);
+        // A network error can carry the request URL, which contains the token. Log the type only.
+        console.error("Telegram notification failed:", err instanceof Error ? err.name : "unknown error");
     }
 }

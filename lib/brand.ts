@@ -23,6 +23,11 @@ export const CONTACT_INTRO: string | null =
 export const CONTACT_DESIGNERS: string | null =
   "For work that is not tied to a painting, write to us directly.";
 
+/** Inquiry forms: shown under the button while the anti-spam check loads. */
+export const FORM_PREPARING = "Preparing the form…";
+/** Inquiry forms: shown when the anti-spam check fails. The contact email follows as a link. */
+export const FORM_VERIFICATION_FAILED = "Verification did not load. Reload the page, or write to us at";
+
 export const META_HOME_DESCRIPTION: string | null = TAGLINE;
 export const META_GALLERY_DESCRIPTION: string | null =
   "Browse original abstract and postmodernist paintings available for purchase, shipping worldwide from Ukraine.";

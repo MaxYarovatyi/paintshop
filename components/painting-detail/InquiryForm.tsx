@@ -1,14 +1,13 @@
 "use client";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { submitInquiry } from "@/lib/actions/inquiries";
 import { useRouter } from "next/navigation";
 import { CONTACT_CHANNELS } from "@/lib/inquiries/types";
 import { COUNTRIES } from "@/lib/inquiries/countries";
 import { resolveContactMode } from "@/lib/inquiries/validation";
 import { inquirySchema, fieldErrors, MAX_MESSAGE } from "@/lib/inquiries/schema";
-import { getFormToken } from "@/lib/actions/formToken";
 import ContactFields from "./ContactFields";
-import TurnstileWidget from "./TurnstileWidget";
+import { FormGuardNote, useFormGuard } from "./useFormGuard";
 
 export default function InquiryForm({ paintingId }: { paintingId: string }) {
   const router = useRouter();
@@ -22,13 +21,8 @@ export default function InquiryForm({ paintingId }: { paintingId: string }) {
   const [messageError, setMessageError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
-  const [formToken, setFormToken] = useState("");
-  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [honeypot, setHoneypot] = useState("");
-
-  useEffect(() => {
-    getFormToken().then(setFormToken).catch(() => {});
-  }, []);
+  const guard = useFormGuard();
 
   const country = COUNTRIES.find((c)=> c.code === countryCode);
 
@@ -82,8 +76,8 @@ export default function InquiryForm({ paintingId }: { paintingId: string }) {
         const result = await submitInquiry({
           ...parsed.data,
           website: honeypot,
-          formToken,
-          turnstileToken,
+          formToken: guard.formToken,
+          turnstileToken: guard.turnstileToken,
         });
         if (result.ok) {
           router.push("/inquiry-received");
@@ -146,12 +140,13 @@ export default function InquiryForm({ paintingId }: { paintingId: string }) {
         </label>
       </div>
 
-      <TurnstileWidget onToken={setTurnstileToken} />
+      {guard.widget}
 
-      <button type="submit" disabled={isPending || !formToken || !turnstileToken}
+      <button type="submit" disabled={isPending || !guard.ready}
         className="w-full min-h-11 bg-ink text-canvas py-3 font-medium disabled:opacity-40 disabled:cursor-not-allowed">
         {isPending ? "Sending…" : "Send inquiry"}
       </button>
+      <FormGuardNote preparing={guard.preparing} failed={guard.failed} />
     </form>
   )
 }

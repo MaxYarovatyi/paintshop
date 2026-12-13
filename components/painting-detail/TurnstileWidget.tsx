@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 
 interface TurnstileApi {
   render: (el: HTMLElement, opts: Record<string, unknown>) => string;
+  reset: (id: string) => void;
   remove: (id: string) => void;
 }
 declare global {
@@ -11,37 +12,76 @@ declare global {
   }
 }
 
+export type TurnstileEvent = "ready" | "error" | "expired" | "script-error";
+
+export interface TurnstileHandle {
+  /** Asks Cloudflare for a new token. No-op before the widget has mounted. */
+  reset: () => void;
+}
+
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
-export default function TurnstileWidget({ onToken }: { onToken: (token: string | null) => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const cb = useRef(onToken);
+export const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
+
+export default function TurnstileWidget({
+  onToken,
+  onEvent,
+  ref,
+}: {
+  onToken: (token: string | null) => void;
+  onEvent?: (event: TurnstileEvent) => void;
+  ref?: Ref<TurnstileHandle>;
+}) {
+  const el = useRef<HTMLDivElement>(null);
+  const widgetId = useRef<string | undefined>(undefined);
+  const tokenCb = useRef(onToken);
+  const eventCb = useRef(onEvent);
   useEffect(() => {
-    cb.current = onToken;
+    tokenCb.current = onToken;
+    eventCb.current = onEvent;
   });
 
+  useImperativeHandle(ref, () => ({
+    reset() {
+      if (widgetId.current) window.turnstile?.reset(widgetId.current);
+    },
+  }), []);
+
   useEffect(() => {
-    const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-    if (!siteKey || !ref.current) return;
-    let widgetId: string | undefined;
+    if (!TURNSTILE_SITE_KEY || !el.current) return;
     let cancelled = false;
 
     function mount() {
-      if (cancelled || !ref.current || !window.turnstile || widgetId) return;
-      widgetId = window.turnstile.render(ref.current, {
-        sitekey: siteKey,
-        callback: (t: string) => cb.current(t),
+      if (cancelled || !el.current || !window.turnstile || widgetId.current) return;
+      widgetId.current = window.turnstile.render(el.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        callback: (t: string) => {
+          tokenCb.current(t);
+          eventCb.current?.("ready");
+        },
         theme: "light",
         size: "flexible",
         appearance: "interaction-only",
-        "expired-callback": () => cb.current(null),
-        "error-callback": () => cb.current(null),
+        "expired-callback": () => {
+          tokenCb.current(null);
+          eventCb.current?.("expired");
+        },
+        "error-callback": () => {
+          tokenCb.current(null);
+          eventCb.current?.("error");
+          // Returning true tells Turnstile the error was handled, so it does not throw.
+          return true;
+        },
       });
     }
+    function scriptFailed() {
+      if (!cancelled) eventCb.current?.("script-error");
+    }
 
+    let script: HTMLScriptElement | null = null;
     if (window.turnstile) mount();
     else {
-      let script = document.querySelector<HTMLScriptElement>(`script[src="${SCRIPT_SRC}"]`);
+      script = document.querySelector<HTMLScriptElement>(`script[src="${SCRIPT_SRC}"]`);
       if (!script) {
         script = document.createElement("script");
         script.src = SCRIPT_SRC;
@@ -49,12 +89,16 @@ export default function TurnstileWidget({ onToken }: { onToken: (token: string |
         document.head.appendChild(script);
       }
       script.addEventListener("load", mount);
+      script.addEventListener("error", scriptFailed);
     }
     return () => {
       cancelled = true;
-      if (widgetId) window.turnstile?.remove(widgetId);
+      script?.removeEventListener("load", mount);
+      script?.removeEventListener("error", scriptFailed);
+      if (widgetId.current) window.turnstile?.remove(widgetId.current);
+      widgetId.current = undefined;
     };
   }, []);
 
-  return <div ref={ref} />;
+  return <div ref={el} />;
 }
