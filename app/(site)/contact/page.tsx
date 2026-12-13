@@ -7,8 +7,7 @@ import {
   CONTACT_EMAIL,
   CONTACT_EMAIL_ALTERNATIVE,
   CONTACT_INTRO,
-  CONTACT_TELEGRAM_URL,
-  CONTACT_WHATSAPP_URL,
+  CONTACT_LINKS,
 } from "@/lib/brand";
 
 export const metadata = {
@@ -45,24 +44,18 @@ export default function ContactPage({ searchParams }: { searchParams: ContactPar
           </a>
           .
         </p>
-        <ul className="text-ink">
-          {CONTACT_TELEGRAM_URL && (
-            <li>
-              Telegram:{" "}
-              <a href={CONTACT_TELEGRAM_URL} className={linkClass} rel="noopener noreferrer">
-                Open a chat
-              </a>
-            </li>
-          )}
-          {CONTACT_WHATSAPP_URL && (
-            <li>
-              WhatsApp:{" "}
-              <a href={CONTACT_WHATSAPP_URL} className={linkClass} rel="noopener noreferrer">
-                Open a chat
-              </a>
-            </li>
-          )}
-        </ul>
+        {CONTACT_LINKS.length > 0 && (
+          <ul className="text-ink">
+            {CONTACT_LINKS.map((l) => (
+              <li key={l.href}>
+                {l.label}:{" "}
+                <a href={l.href} className={linkClass} rel="noopener noreferrer">
+                  {l.action}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </PageContainer>
   );

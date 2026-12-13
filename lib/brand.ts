@@ -8,9 +8,18 @@ export const CONTACT_EMAIL = "asi.things.art@gmail.com";
 export const CONTACT_TELEGRAM_URL: string | null = null;
 /** Full https://wa.me/... link. Null hides the link everywhere. */
 export const CONTACT_WHATSAPP_URL: string | null = null;
+/** Full https://www.instagram.com/... profile link. Null hides the link everywhere. */
+export const CONTACT_INSTAGRAM_URL: string | null = "https://www.instagram.com/asi_things/";
+
+/** Social and chat links shown in the footer and on /contact. Unset ones are left out. */
+export const CONTACT_LINKS: { label: string; href: string; action: string }[] = [
+  CONTACT_INSTAGRAM_URL && { label: "Instagram", href: CONTACT_INSTAGRAM_URL, action: "Open the profile" },
+  CONTACT_TELEGRAM_URL && { label: "Telegram", href: CONTACT_TELEGRAM_URL, action: "Open a chat" },
+  CONTACT_WHATSAPP_URL && { label: "WhatsApp", href: CONTACT_WHATSAPP_URL, action: "Open a chat" },
+].filter((l): l is { label: string; href: string; action: string } => Boolean(l));
 
 export const TAGLINE = "Original paintings, shipped worldwide from Ukraine.";
-export const SHIPPING_LINE = "Shipping to Ukraine, Europe, USA";
+export const SHIPPING_LINE = "Shipping to Ukraine and Europe";
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://paintshop-seven.vercel.app";
 
 /** About page paragraphs. Null hides the About page, its nav link and its sitemap entry. */
