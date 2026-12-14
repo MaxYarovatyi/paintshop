@@ -1,58 +1,24 @@
 // components/admin/ImageManager.tsx
 "use client";
 import Image from "next/image";
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import type { Painting } from "@/lib/types/painting";
 import { getPaintingImageUrl } from "@/lib/utils/imageUrl";
 import {
-  uploadPaintingImages,
   deletePaintingImage,
   setPrimaryImage,
   moveImage,
   updateImageAltText,
 } from "@/lib/actions/paintings";
 import { btn } from "./ui";
+import PhotoUploader from "./PhotoUploader";
 
 export default function ImageManager({ painting }: { painting: Painting }) {
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [dragging, setDragging] = useState(false);
   const [savedAlt, setSavedAlt] = useState<string | null>(null);
 
   const sortedImages = [...painting.images].sort((a, b) => a.sortOrder - b.sortOrder);
-
-  async function measureImage(file: File): Promise<{ width: number; height: number }> {
-    try {
-      // Applies EXIF orientation, like the browser does when it shows the image.
-      const bitmap = await createImageBitmap(file);
-      const size = { width: bitmap.width, height: bitmap.height };
-      bitmap.close();
-      return size;
-    } catch {
-      return { width: 0, height: 0 };
-    }
-  }
-
-  function upload(list: File[]) {
-    const images = list.filter((f) => f.type.startsWith("image/"));
-    if (images.length === 0) return;
-    setError(null);
-    startTransition(async () => {
-      try {
-        const formData = new FormData();
-        for (const file of images) {
-          const { width, height } = await measureImage(file);
-          formData.append("files", file);
-          formData.append("widths", String(width));
-          formData.append("heights", String(height));
-        }
-        await uploadPaintingImages(painting.id, painting.slug, formData);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Upload failed");
-      }
-    });
-  }
 
   function run(task: () => Promise<unknown>) {
     setError(null);
@@ -69,30 +35,7 @@ export default function ImageManager({ painting }: { painting: Painting }) {
     <div>
       {error && <p role="alert" className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
-      {/* Upload area: click or drop files. */}
-      <label
-        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => { e.preventDefault(); setDragging(false); upload(Array.from(e.dataTransfer.files)); }}
-        className={`mb-5 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-4 py-6 text-center ${
-          dragging ? "border-ink bg-white" : "border-ink/25 bg-white hover:border-ink"
-        } ${isPending ? "pointer-events-none opacity-60" : ""}`}
-      >
-        <span className="font-medium text-ink">{isPending ? "Working…" : "Upload photos"}</span>
-        <span className="text-xs text-ink-muted">Click to choose, or drop files here. JPG or PNG.</span>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          disabled={isPending}
-          className="sr-only"
-          onChange={(e) => {
-            upload(Array.from(e.target.files ?? []));
-            if (fileInputRef.current) fileInputRef.current.value = "";
-          }}
-        />
-      </label>
+      <PhotoUploader paintingId={painting.id} />
 
       {sortedImages.length === 0 ? (
         <p className="text-sm text-ink-muted">No photos yet. The first photo you upload becomes the main one.</p>

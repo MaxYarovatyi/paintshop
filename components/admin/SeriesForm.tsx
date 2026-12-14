@@ -6,6 +6,9 @@ import type { Series, SeriesStatus } from "@/lib/types/series";
 import { slugify } from "@/lib/utils/slugify";
 import Link from "next/link";
 import { getPaintingImageUrl } from "@/lib/utils/imageUrl";
+import { imageFileProblem, MAX_IMAGE_MB } from "@/lib/utils/imageUpload";
+import { createSeriesCoverUpload } from "@/lib/actions/series";
+import { createClient } from "@/lib/supabase/client";
 import { SubmitButton } from "./ConfirmSubmit";
 import { btn, card, field } from "./ui";
 
@@ -17,13 +20,47 @@ export default function SeriesForm({
   action,
 }: {
   series?: Series;
-  action: (formData: FormData) => void;
+  action: (formData: FormData) => void | Promise<void>;
 }) {
   const isEdit = !!series;
   const [title, setTitle] = useState(series?.title ?? "");
   const [slug, setSlug] = useState(series?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(isEdit);
   const [status, setStatus] = useState<SeriesStatus>(series?.status ?? "coming");
+  const [coverError, setCoverError] = useState<string | null>(null);
+  const [supabase] = useState(() => createClient());
+
+  function coverFrom(formData: FormData): File | null {
+    const file = formData.get("cover");
+    return file instanceof File && file.size > 0 ? file : null;
+  }
+
+  /**
+   * The cover goes straight to Storage through a signed upload URL (Vercel caps function
+   * request bodies at 4.5 MB); the form then sends only its path.
+   */
+  async function submit(formData: FormData) {
+    setCoverError(null);
+    const cover = coverFrom(formData);
+    formData.delete("cover");
+    if (cover) {
+      try {
+        const { path, token } = await createSeriesCoverUpload(
+          series ? { seriesId: series.id } : { slug, title },
+          { name: cover.name, type: cover.type, size: cover.size },
+        );
+        const { error } = await supabase.storage
+          .from("paintings")
+          .uploadToSignedUrl(path, token, cover, { contentType: cover.type });
+        if (error) throw error;
+        formData.set("coverPath", path);
+      } catch (err) {
+        setCoverError(err instanceof Error && err.message ? err.message : "The cover could not be uploaded.");
+        return;
+      }
+    }
+    await action(formData);
+  }
 
   function handleTitleChange(value: string) {
     setTitle(value);
@@ -31,7 +68,18 @@ export default function SeriesForm({
   }
 
   return (
-    <form action={action} className={`${card} space-y-5 p-5`}>
+    <form
+      action={submit}
+      onSubmit={(e) => {
+        // Check the cover before sending, so a wrong file does not clear the form.
+        const cover = coverFrom(new FormData(e.currentTarget));
+        const problem = cover && imageFileProblem(cover);
+        if (problem) {
+          e.preventDefault();
+          setCoverError(problem);
+        }
+      }}
+      className={`${card} space-y-5 p-5`}>
       <div>
         <label htmlFor="sf-title" className={labelClass}>Title</label>
         <input id="sf-title" name="title" value={title} onChange={(e) => handleTitleChange(e.target.value)}
@@ -80,9 +128,11 @@ export default function SeriesForm({
               alt={series.coverImageAlt || series.title} fill sizes="160px" className="object-cover" />
           </div>
         )}
-        <input id="sf-cover" name="cover" type="file" accept="image/*"
+        <input id="sf-cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp"
+          onChange={() => setCoverError(null)}
           className="block text-sm text-ink-muted file:mr-3 file:min-h-10 file:cursor-pointer file:rounded-md file:border file:border-ink/25 file:bg-white file:px-4 file:text-sm file:font-medium file:text-ink hover:file:border-ink" />
-        <p className={field.hint}>Optional. A close-up detail works well.</p>
+        <p className={field.hint}>Optional. A close-up detail works well. JPG, PNG or WebP, up to {MAX_IMAGE_MB} MB.</p>
+        {coverError && <p role="alert" className="mt-1 text-sm text-red-700">{coverError}</p>}
       </div>
 
       <div>

@@ -5,6 +5,7 @@ import { slugify } from "@/lib/utils/slugify";
 import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
+import { IMAGE_TYPES, MAX_IMAGE_BYTES, MAX_IMAGES_PER_BATCH, isUploadPath, safeFileName } from "@/lib/utils/imageUpload";
 
 const PAINTING_STATUSES = ["draft", "available", "reserved", "sold"];
 
@@ -97,56 +98,117 @@ function slugErrorMessage(error: { code?: string; message: string }): string {
     : error.message;
 }
 
-function toDim(v: FormDataEntryValue | undefined): number | null {
-  if (typeof v !== "string" || v === "") return null;
-  const n = Number(v);
-  return Number.isFinite(n) ? n : null;
+const uploadRequestSchema = z
+  .array(
+    z.object({
+      name: z.string().min(1).max(255),
+      type: z.enum(IMAGE_TYPES),
+      size: z.number().int().min(1).max(MAX_IMAGE_BYTES),
+    }),
+  )
+  .min(1)
+  .max(MAX_IMAGES_PER_BATCH);
+
+// Pixel sizes are measured in the browser. They only set a display ratio,
+// so a missing or invalid value falls back to null.
+const dim = z.number().int().min(1).max(30000).nullable().catch(null);
+
+const finalizeSchema = z
+  .array(
+    z.object({
+      path: z.string().min(1).max(400),
+      width: dim,
+      height: dim,
+    }),
+  )
+  .min(1)
+  .max(MAX_IMAGES_PER_BATCH);
+
+async function getPaintingSlug(supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"], paintingId: string) {
+  const id = z.uuid().parse(paintingId);
+  const { data, error } = await supabase.from("products").select("slug").eq("id", id).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data?.slug) throw new Error("Painting not found");
+  return { id, slug: data.slug as string };
 }
 
-export async function uploadPaintingImages(paintingId: string, slug: string, formData: FormData) {
+/**
+ * Step 1 of a photo upload: signed upload URLs, one per file, in the input order.
+ * The browser sends the bytes straight to Storage, so they never pass through this
+ * function (Vercel caps function request bodies at 4.5 MB). URLs expire after 2 hours:
+ * request them right before uploading.
+ */
+export async function createPaintingImageUploads(
+  paintingId: string,
+  files: { name: string; type: string; size: number }[],
+): Promise<{ path: string; token: string }[]> {
   const { supabase } = await requireAdmin();
-  const files = formData.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
-  if (files.length === 0) return;
+  const list = uploadRequestSchema.parse(files);
+  const { slug } = await getPaintingSlug(supabase, paintingId);
 
-  // Pixel sizes are measured in the browser. They only set a display ratio,
-  // so a missing or invalid value falls back to null.
-  const dim = z.number().int().min(1).max(30000).nullable();
-  const sizes = files.map((_, i) => ({
-    w: dim.safeParse(toDim(formData.getAll("widths")[i])),
-    h: dim.safeParse(toDim(formData.getAll("heights")[i])),
-  }));
+  return Promise.all(
+    list.map(async (file) => {
+      const path = `${slug}/${crypto.randomUUID()}-${safeFileName(file.name, file.type)}`;
+      const { data, error } = await supabase.storage.from("paintings").createSignedUploadUrl(path);
+      if (error || !data) throw new Error(error?.message ?? "Could not prepare the upload");
+      return { path: data.path, token: data.token };
+    }),
+  );
+}
 
-  const { data: existing } = await supabase
+/**
+ * Step 2: record uploaded photos, in the given order, after the current last one.
+ * The first photo becomes the main one when the painting has none. If the rows cannot
+ * be saved, the uploaded files are removed so no orphan objects stay in Storage.
+ */
+export async function finalizePaintingImages(
+  paintingId: string,
+  items: { path: string; width: number; height: number }[],
+) {
+  const { supabase } = await requireAdmin();
+  const { id, slug } = await getPaintingSlug(supabase, paintingId);
+  const list = finalizeSchema.parse(items);
+
+  // Only paths this painting's upload step can produce: "<slug>/<uuid>-<safe name>".
+  const paths = list.map((item) => item.path);
+  if (paths.some((p) => !isUploadPath(p, slug))) throw new Error("Invalid photo path");
+  if (new Set(paths).size !== paths.length) throw new Error("Duplicate photo path");
+
+  const { data: existing, error: existingError } = await supabase
     .from("product_images")
     .select("id, is_primary, sort_order")
-    .eq("product_id", paintingId);
+    .eq("product_id", id);
+  if (existingError) {
+    await supabase.storage.from("paintings").remove(paths);
+    throw new Error(existingError.message);
+  }
 
   let nextSortOrder = existing && existing.length > 0 ? Math.max(...existing.map((e) => e.sort_order)) + 1 : 0;
   let needsPrimary = !existing?.some((e) => e.is_primary);
 
-  for (const [i, file] of files.entries()) {
-    const size = sizes[i];
-    const hasSize = size.w.success && size.h.success && size.w.data && size.h.data;
-    const path = `${slug}/${crypto.randomUUID()}-${file.name}`;
-    const { error: uploadError } = await supabase.storage.from("paintings").upload(path, file);
-    if (uploadError) throw new Error(uploadError.message);
-
-    const { error: insertError } = await supabase.from("product_images").insert({
-      product_id: paintingId,
-      storage_path: path,
+  const rows = list.map((item) => {
+    const hasSize = item.width !== null && item.height !== null;
+    const row = {
+      product_id: id,
+      storage_path: item.path,
       alt_text: "",
       sort_order: nextSortOrder,
       is_primary: needsPrimary,
-      width_px: hasSize ? size.w.data : null,
-      height_px: hasSize ? size.h.data : null,
-    });
-    if (insertError) throw new Error(insertError.message);
-
+      width_px: hasSize ? item.width : null,
+      height_px: hasSize ? item.height : null,
+    };
     nextSortOrder += 1;
     needsPrimary = false;
+    return row;
+  });
+
+  const { error: insertError } = await supabase.from("product_images").insert(rows);
+  if (insertError) {
+    await supabase.storage.from("paintings").remove(paths);
+    throw new Error(insertError.message);
   }
 
-  revalidatePath(`/admin/paintings/${paintingId}/edit`);
+  revalidatePath(`/admin/paintings/${id}/edit`);
   updateTag("catalog");
 }
 
