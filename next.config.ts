@@ -11,11 +11,6 @@ const nextConfig: NextConfig = {
       pathname: "/storage/v1/object/public/**"
     }]
   },
-  experimental: {
-    serverActions: {
-      bodySizeLimit: "10mb"
-    }
-  },
   allowedDevOrigins:["192.168.198.28"]
 };
 
